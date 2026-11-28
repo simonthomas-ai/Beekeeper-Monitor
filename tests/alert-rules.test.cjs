@@ -6,14 +6,17 @@ const rules = require('../alert-rules.js');
 const NOW = Date.parse('2026-11-20T12:00:00Z');
 const hex = (c) => c.repeat(64);
 function row(id, over = {}, payload = {}) {
+  const kind = over.kind || 'camera_detection';
+  const defaults = { label: 'vespa_velutina', confidence: 1 };
+  if (kind === 'camera_detection') defaults.verification_status = 'unverified';
   return {
     event_id: hex(id),
     received_at: '2026-11-20T11:59:00Z',
     event: {
-      kind: 'camera_detection',
+      kind,
       device_id: 'station-1',
       timestamp: '2026-11-20T11:59:00Z',
-      payload: { label: 'vespa_velutina', confidence: 1, ...payload },
+      payload: { ...defaults, ...payload },
       ...over
     }
   };
@@ -48,6 +51,16 @@ test('only vespa_velutina camera or acoustic events qualify', () => {
   ];
   const out = rules.selectAlerts(rows, on(), new Set(), NOW);
   assert.deepEqual(out.alerts.map((a) => a.id), [hex('d')]);
+});
+
+test('camera alerts require an explicit unverified status and reject missing or contradictory status', () => {
+  const missing = row('a');
+  delete missing.event.payload.verification_status;
+  const observer = row('b', {}, { verification_status: 'observer_report' });
+  const confirmed = row('c', {}, { verification_status: 'expert_confirmed' });
+  const valid = row('d', {}, { verification_status: 'unverified' });
+  const result = rules.selectAlerts([missing, observer, confirmed, valid], on({ cooldownSeconds: 0 }), new Set(), NOW);
+  assert.deepEqual(result.alerts.map((alert) => alert.id), [hex('d')]);
 });
 
 test('BeeKeeper3000 unverified velutina candidate triggers an opt-in warning', () => {
