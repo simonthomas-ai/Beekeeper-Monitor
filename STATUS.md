@@ -1,4 +1,40 @@
-## Aktueller Audit-Snapshot – 28.11.2026, 20:40 CET (Prüfstand vor diesem Dokumentations-PR)
+## Live-Audit-Snapshot – 28.11.2026, 22:40 CET
+
+### Geprüfte Hauptzweige und Main-CI
+
+- Beekeeper-Monitor `main`: `195ae7f01ecdf9b52b0f1985eb6cc500b44bf0a4`. Post-Merge-Push-Gesamttest [#46183043744](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46183043744) erfolgreich (3 Jobs); CodeQL [#46183043814](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46183043814) erfolgreich (2 Analysen).
+- BeeKeeper3000 `main`: `93873249e4175dcf0e8ab507658def59f7cabfb4`. Post-Merge-Quality-Gates [#46188361963](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46188361963) 4/4 Jobs, Network Tests [#46188361883](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46188361883) 3/3, CodeQL [#46188361891](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46188361891) 2/2 Analysen und Supply Chain [#46188361866](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46188361866) 5/5 Jobs erfolgreich. Diese Ergebnisse betreffen die genannten Software-/Abhängigkeitsprüfungen, nicht KI- oder Hardwarefreigabe.
+
+### Offene Herkunftsänderung – BeeKeeper PR #165
+
+- Aktueller Draft-Head: `657e5a611de8aa34e9b07408a873580438342f08`; Basis ist BeeKeeper-Main `93873249`. GitHub-Compare bestätigt 6 Commits ahead / 0 behind; PR-Metadaten melden `mergeable=true`, der PR bleibt bewusst Draft.
+- Aktuelle PR-Läufe auf genau diesem Head: Quality Gates [#46188400278](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46188400278) 4/4 Jobs; Network Tests [#46188400318](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46188400318) 3/3; Bridge Security [#46188400231](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46188400231) Linux/Windows erfolgreich; Windows Station Launcher [#46188400241](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46188400241), Supply Chain [#46188400289](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46188400289) und CodeQL [#46188400243](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46188400243) erfolgreich.
+- Die aktuelle Quality-Gate-Logs enthalten 118 Kamera-/Outbox-Tests unter Linux und 118 unter Windows; Windows meldet 2 plattformbedingte Skips. Bridge Security ist auf beiden Plattformen erfolgreich.
+- Main enthält weiterhin in `network/source_events.py` die Rückwärtskompatibilitätsvoreinstellung `origin = value.get("origin", "camera")`. PR #165 ändert fehlendes `origin` zu `legacy_unverified`, trennt lokale Medien und quarantänisiert mehrdeutige Legacy-Ereignisse. `origin` bleibt clientgeliefertes Routing-Metadatum, keine kryptografische Producer-Attestierung.
+- **Nicht mergen:** Es fehlt weiterhin die Prüfung einer gestoppten, konsistenten Stationssicherung und kontrollierter Altstationsclients. Die geänderte Outbox-Initialisierung kann mehrdeutige alte Zeilen fail-closed blockieren; ohne reale Kompatibilitätsprüfung wäre ein Main-Merge ein Betriebsrisiko. Keine Produktionsdatenbank geändert.
+
+### Cross-Repository-Prüfung – Monitor PR #379
+
+- Aktueller Draft-Head: `5e5b5621ba21fce2c8285534d314710f5e34854d`; Basis Monitor-Main `195ae7f`. GitHub-Compare bestätigt 13 Commits ahead / 0 behind (die ältere PR-Beschreibung mit 7 ahead ist überholt); PR-Metadaten melden `mergeable=true`.
+- Aktuelle Läufe auf diesem Head: Gesamttest [#46188415354](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46188415354) 3/3 Jobs, Repository-Integration [#46188415338](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46188415338), Integration Contracts [#46188415419](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46188415419) und CodeQL [#46188415423](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46188415423) erfolgreich.
+- Aktuelle Browserlogs: Chromium 48 bestanden, WebKit 47 bestanden, iPhone-WebKit-Emulation 47 bestanden. Die Tests verwenden synthetische Metadaten/Loopback-Fixtures, keine physische Station, Kamera oder KI-Inferenz.
+- Ein älterer Gesamttest [#46188411319](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46188411319) auf dem vorherigen Head `250b0c1` schlug wegen abweichender BeeKeeper-Partner-Pins fehl (`657e5a6` gegenüber erwartetem `45f576e`; in einem Workflow fehlten Pins). Der nachfolgende Head `5e5b562` aktualisierte Pins und besteht die aktuellen vier Workflow-Gruppen. Der ältere Fehler bleibt als historischer, behobener Zwischenstand dokumentiert.
+
+### KI, Rechte, Datenschutz und Deployment
+
+- Der aktuelle Monitor-Gesamttest meldet `STATIC_STATUS=success`, aber `MODEL_STATUS=failure`, `TRAINING_STATUS=failure` und `ANNOTATIONS_STATUS=failure`; der Bericht endet mit **„Freigabestatus: GESPERRT – keine automatische Freigabe.“** Die Gesamttest-Jobausführung ist erfolgreich, weil diese fachlichen Sperren korrekt als nicht freigegebene Bereiche berichtet werden.
+- Sechs Modellkandidaten bleiben `rights_and_runtime_pending`; keine freigegebenen Gewichte, kein freigegebener Realbild-Datensatz, keine geprüften Annotationen und kein unabhängiger Feld-Holdout. Keine 99-%-Erkennungsleistung nachgewiesen.
+- Beide Repositories sind öffentlich; GitHub-Lizenzmetadaten sind `null`, Root-`LICENSE` fehlt (Dateiabruf 404). BeeKeeper `LICENSES.md` bezeichnet sich als vorläufiges Inventar. Keine ungeprüften Gewichte oder Trainingsbilder übernommen.
+- Monitor meldet `has_pages=true`; `.github/workflows/pages.yml` ist Verify-only und enthält keinen Pages-Upload/Deploy-Schritt. Die tatsächliche Pages-Quelle ist über die verbundene GitHub-Schnittstelle nicht lesbar; ein bereits bestehendes branchbasiertes Deployment kann daher nicht ausgeschlossen werden. Kein Deployment ausgelöst.
+- Impressum und Datenschutzhinweise enthalten Betreiber-/Kontakt-/Rechtsgrundlagen-Platzhalter. Beobachtungen liegen lokal in IndexedDB bzw. SQLite; JSON-Exporte können Fotos/GPS enthalten. Keine zusätzliche anwendungsseitige Verschlüsselung dokumentiert.
+
+### Nächster sicherer Schritt
+
+Eine Station geordnet stoppen, eine konsistente und geschützte Sicherung erstellen und ausschließlich diese Kopie mit `python -m camera.audit_outbox_origins --database <backup>` read-only prüfen. Danach alte Stationsclients kontrolliert testen. Erst dann PR #165 reviewen/integrieren und PR #379 auf den endgültigen BeeKeeper-Main-Stand umstellen. Keine Produktionsdatenbank manuell umetikettieren; keine privaten Fotos, GPS-Daten oder Secrets übertragen; keine öffentliche Veröffentlichung aktivieren.
+
+---
+
+## Historischer Audit-Snapshot – 28.11.2026, 20:40 CET (Prüfstand vor Dokumentations-PR)
 
 - **Main-Revisionen vor diesem Dokumentations-PR:** Beekeeper-Monitor `10eac8a138d93d4d4d88f1d66e97f22a5e9259ec`; BeeKeeper3000 `c84a8fa029ca4c19521307cdcf8887df6d2468ae`. Der Monitor-Commit ist der tatsächliche aktuelle `main`-Stand; die vorherige Kopfzeile mit `5948c88` war nach dem Dokumentationscommit veraltet. Für Monitor `10eac8a` liefert die verfügbare Abfrage keine PR-getriggerten Runs und der kombinierte Status keine Checks; daraus wird **kein** grüner Post-Merge-/Push-CI-Status abgeleitet.
 - **BeeKeeper3000 Main – verifizierte Post-Merge-CI:** Quality Gates [#46167572785](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46167572785) 4/4 Jobs, Network Tests [#46167572792](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46167572792) 3/3, CodeQL [#46167572805](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46167572805) 2/2 und Supply Chain [#46167572788](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46167572788) 5/5 erfolgreich. Die sechs Supply-Chain-Artefakte sind SBOM-/Vulnerability-Berichte und laufen am 05.12.2026 ab; keine Modelle, Trainingsbilder oder Feldaufnahmen. Die aktuelle Main-Revision `c84a8fa` enthält die integrierten Outbox-Pfad-/Symlink-/Sidecar- und exakten SQLite-Schemachecks aus PRs [#163](https://github.com/simonthomas-ai/BeeKeeper3000/pull/163) und [#164](https://github.com/simonthomas-ai/BeeKeeper3000/pull/164).
