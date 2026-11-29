@@ -11,11 +11,18 @@ HEX40_PATTERN = r"[0-9a-f]{40}"
 ALLOWED_TASKS = {"hornet_detection", "varroa_sticky_board", "varroa_on_bee"}
 PENDING_STATUS = "rights_and_runtime_pending"
 EXECUTION_FIELDS = {"enabled", "active", "inference_enabled", "deployable"}
+TOP_LEVEL_FIELDS = {"schema_version", "status", "models"}
+MODEL_FIELDS = {
+    "id", "task", "upstream", "commit", "path", "bytes", "git_blob",
+    "format", "review_status", "license_evidence",
+}
 
 
 def validate(data):
     if not isinstance(data, dict):
         raise ValueError("Model catalog must be a JSON object")
+    if set(data) != TOP_LEVEL_FIELDS:
+        raise ValueError("Model catalog has unknown or missing top-level fields")
     if type(data.get("schema_version")) is not int or data.get("schema_version") != 2:
         raise ValueError("Unsupported model catalog schema")
     if data.get("status") != "candidates_only_no_execution":
@@ -30,6 +37,8 @@ def validate(data):
     for model in models:
         if not isinstance(model, dict):
             raise ValueError("Each model candidate must be an object")
+        if set(model) != MODEL_FIELDS:
+            raise ValueError("Model candidate has unknown or missing fields")
         mid = model.get("id")
         if not isinstance(mid, str) or not re.fullmatch(r"[a-z0-9-]+", mid) or mid in ids:
             raise ValueError("Invalid or duplicate model ID")
