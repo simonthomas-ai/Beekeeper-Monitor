@@ -1,3 +1,16 @@
+## Nachtrag – BeeKeeper-Testhärtung gemergt (29.11.2026)
+
+- BeeKeeper PR [#169](https://github.com/simonthomas-ai/BeeKeeper3000/pull/169) wurde als reiner Test-Commit `4bd7c7f176f4266063b984f0a0081825f0184738` in main integriert. Einzige geänderte Datei: `camera/test_onnx_detector.py`; keine Runtime-, Manifest-, Modell- oder Trainingsdatenänderung.
+- Neuer Regressionstest `test_matrix6_rejects_raw_yolov8_tensor_shape` weist den Monitor-Hornet3000-Rohtensor `[1,9,8400]` ausdrücklich zurück, wenn er als BeeKeeper-Post-NMS-`matrix6` deklariert wird. Der Test bestand auf Linux und Windows vor und nach dem Merge.
+- Post-Merge-CI auf `4bd7c7f`: Quality Gates [#46259830930](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46259830930), Network [#46259830888](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46259830888), CodeQL [#46259830898](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46259830898) und Supply Chain [#46259830937](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46259830937) vollständig erfolgreich. Quality Gates: alle vier Jobs erfolgreich; Linux 114 Runtime-Tests, Windows 114 Runtime-Tests mit zwei plattformbedingten Skips; Local-Media-Suite 25 Tests mit einem POSIX-bedingten Skip. Die neue Matrix6-Regression bestand auf beiden Plattformen.
+- Der Post-Merge-Supply-Chain-Lauf erzeugte sechs erwartete öffentliche SBOM-/Audit-Metadatenartefakte (vier CycloneDX-SBOMs und zwei Vulnerability-Audit-Berichte), Ablauf 06.12.2026. Die drei anderen Post-Merge-Run-Artefaktlisten waren leer.
+- BeeKeeper PR [#165](https://github.com/simonthomas-ai/BeeKeeper3000/pull/165) bleibt Draft auf Head `d16332d`; Compare zum neuen main: 8 ahead / 1 behind, GitHub meldet derzeit nicht mergebar. Der einzige neue Main-Commit seit seiner Basis ist der oben genannte Test in `camera/test_onnx_detector.py`; vor einem späteren Merge muss der Draft nicht-destruktiv synchronisiert und neu getestet werden. Die reale Stationssicherung und Altclientprüfung fehlen weiterhin.
+- Monitor PR [#395](https://github.com/simonthomas-ai/Beekeeper-Monitor/pull/395) bleibt Draft und pinnt weiterhin exakt den BeeKeeper-PR-#165-Head `d16332d`. Nach endgültiger Integration der Herkunftsquarantäne muss der Partner-Pin auf den finalen BeeKeeper-main-Commit aktualisiert werden.
+
+Keine Modellgewichte, Trainingsdaten, Stationsdaten, privaten Fotos oder GPS-Daten geändert. Kein Deployment und keine Produktionsmigration.
+
+---
+
 ## Nachtrag – zusätzliche Verifikation 29.11.2026
 
 - **Audit-PR #393:** letzter Dokumentationscommit `581bce428a5ac8b1a4b448de87166816728d9c85`; Ein-Klick-Gesamttest [#46258976331](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46258976331) 3/3 Jobs erfolgreich, CodeQL [#46258976238](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46258976238) erfolgreich; beide Artefaktlisten leer. PR bleibt Draft, 6 ahead / 1 behind, nur `STATUS.md` geändert.
