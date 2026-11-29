@@ -50,6 +50,10 @@ test('rejects a catalog that claims executable or approved status', () => {
   enabled.models[0].enabled = true;
   assert.equal(inspectCatalog(enabled).ok, false);
 
+  const oldSchema = structuredClone(catalog);
+  oldSchema.schema_version = 1;
+  assert.equal(inspectCatalog(oldSchema).ok, false);
+
   const approved = structuredClone(catalog);
   approved.models[0].review_status = 'approved';
   assert.equal(inspectCatalog(approved).ok, false);
