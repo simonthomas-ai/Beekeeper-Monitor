@@ -15,6 +15,19 @@
     return { ok: false, reason, options: [] };
   }
 
+  function hasUnapprovedLicenseEvidence(model) {
+    const evidence = model && model.license_evidence;
+    return !!evidence && typeof evidence === "object" && !Array.isArray(evidence) &&
+      evidence.file_path === "LICENSE" && evidence.commit === model.commit &&
+      typeof evidence.file_blob === "string" && /^[0-9a-f]{40}$/.test(evidence.file_blob) &&
+      typeof evidence.observed_repository_license === "string" &&
+      evidence.observed_repository_license.trim().length > 0 &&
+      evidence.observed_repository_license.length <= 240 &&
+      evidence.scope === "repository_license_file_only" &&
+      evidence.model_weight_rights === "unverified" &&
+      evidence.training_dataset_rights === "unverified";
+  }
+
   function inspectCatalog(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return invalid('invalid_object');
     if (data.schema_version !== 1 || data.status !== CATALOG_STATUS) return invalid('unsupported_catalog');
@@ -46,13 +59,15 @@
       if (typeof model.git_blob !== 'string' || !/^[0-9a-f]{40}$/.test(model.git_blob)) {
         return invalid('invalid_blob_fingerprint');
       }
+      if (!hasUnapprovedLicenseEvidence(model)) return invalid("invalid_license_evidence");
       if (model.review_status !== PENDING_STATUS || EXECUTION_FIELDS.some(key => Object.prototype.hasOwnProperty.call(model, key))) {
         return invalid('candidate_not_fail_closed');
       }
       options.push({
         value: model.id,
         label: model.id + ' — ' + model.task + ' · ' + model.format.toUpperCase() +
-          ' · gesperrt: Rechte und Laufzeit offen',
+          ' · Repository-Lizenzhinweis: ' + model.license_evidence.observed_repository_license +
+          ' · Gewichte/Daten nicht freigegeben',
         disabled: true
       });
     }
@@ -60,7 +75,7 @@
       ok: true,
       options,
       statusText: 'Kein Modell aktiv. ' + options.length +
-        ' externe Kandidaten im Katalog; alle gesperrt (Rechte, Runtime und Feldvalidierung offen).'
+        ' externe Kandidaten; Repository-Lizenzdateien sind nur Herkunftshinweise. Gewichte, Trainingsdaten, Runtime und Feldvalidierung bleiben gesperrt.'
     };
   }
 
