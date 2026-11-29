@@ -71,6 +71,14 @@ test('rejects missing or overstated repository license evidence', () => {
   const wrongRevision = structuredClone(catalog);
   wrongRevision.models[0].license_evidence.commit = 'f'.repeat(40);
   assert.equal(inspectCatalog(wrongRevision).ok, false);
+
+  const hiddenApproval = structuredClone(catalog);
+  hiddenApproval.models[0].license_evidence.license_approved = true;
+  assert.equal(inspectCatalog(hiddenApproval).ok, false);
+
+  const unknownField = structuredClone(catalog);
+  unknownField.models[0].license_evidence.unreviewed_note = 'unexpected';
+  assert.equal(inspectCatalog(unknownField).ok, false);
 });
 
 test('rejects unsafe candidate paths and malformed revisions', () => {
