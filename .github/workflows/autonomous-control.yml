@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   control:
+    if: github.ref == 'refs/heads/main'
     name: Projekt prüfen und Quellen erfassen
     permissions:
       contents: read
@@ -85,6 +86,7 @@ jobs:
     needs: control
     if: >-
       always() &&
+      github.ref == 'refs/heads/main' &&
       (needs.control.outputs.static_result != 'success' ||
        needs.control.outputs.browser_result != 'success' ||
        needs.control.outputs.readiness_result != 'success' ||
