@@ -87,7 +87,15 @@ python -m network.source_api
 
 The source service binds only to `127.0.0.1:8787`. It uses the Python standard library and a local SQLite database. Configure private filesystem permissions and full-disk encryption. Do not expose the plain-HTTP service publicly.
 
-A producer should POST strict JSON metadata containing `id`, `observed_at` (timezone-aware ISO-8601), `station_id`, `species`, `confidence` (0..1), `prey_detected` and an explicit `origin` (`camera` or `manual_observation`) to `/api/events` with `X-API-Key`. The current pinned BeeKeeper3000 main commit `f6c1af1` still accepts an omitted `origin` and normalizes it to `camera` for legacy compatibility; this is a known ambiguity, so all new producers and fixtures must send the field explicitly. Draft PR [#158](https://github.com/simonthomas-ai/BeeKeeper3000/pull/158) proposes a staged correction: new in-repository camera events carry `origin=camera`, the camera-only outbox migrates only its own legacy rows, and older API events without `origin` are retained as `legacy_unverified` but dropped by the bridge instead of being classified as camera. This change is not merged; the current main behavior remains unchanged until it passes review and is integrated. `origin` is client-declared routing metadata, not cryptographic producer attestation; an explicit `camera` does not prove that a physical camera produced the event. The API rejects media, GPS, paths, secrets and human-verification claims. An exact duplicate is acknowledged idempotently; reusing an ID with changed content is rejected.
+A producer should POST strict JSON metadata containing `id`, `observed_at` (timezone-aware ISO-8601), `station_id`, `species`, `confidence` (0..1), `prey_detected` and an explicit `origin` (`camera` or `manual_observation`) to `/api/events` with `X-API-Key`.
+
+**Current main-branch limitation (verified 29.11.2026):** BeeKeeper3000 main is `2f4c3972e5d20c6bd91a8caddf0c99b9a4b9350a`. In `network/source_events.py`, an omitted origin is still normalized with `value.get("origin", "camera")`. Do not connect a producer that omits `origin`; a legacy request without it can still be classified as a camera event.
+
+Draft [PR #165](https://github.com/simonthomas-ai/BeeKeeper3000/pull/165) proposes to store missing-origin events as `legacy_unverified`, keep local media separate and stop ambiguous outbox migration. Its current head is `657e5a611de8aa34e9b07408a873580438342f08`, based on the older main `93873249`; it is now one commit behind the current main and GitHub reports the branch as diverged/not mergeable. Previous CI on that head passed, but must be rerun after a safe update. The PR remains Draft and is not merged.
+
+**Model contract boundary:** BeeKeeper's ONNX runtime accepts post-NMS boxes/scores/class IDs or a post-NMS matrix6 output. The Monitor research decoder for the pinned Hornet3000 ONNX expects raw `[1,9,8400]` output with five classes. These are not interchangeable. No reviewed production adapter maps the raw detector tensor into BeeKeeper's runtime contract; do not guess output shapes, NMS semantics or class IDs.
+
+`origin` is client-declared routing metadata, not cryptographic producer attestation. The API key authenticates a caller to the local service; it does not prove that a physical camera produced the event. No camera or AI classifier is automatically wired to submit observations to the source API. A trusted local producer must still be connected and tested. The API rejects media, GPS, paths, secrets and human-verification claims. An exact duplicate is acknowledged idempotently; reusing an ID with changed content is rejected.
 
 ## 3. Configure and start the bridge
 
@@ -117,6 +125,8 @@ Do not run it with cursor mode disabled in production. Legacy mode exists only a
 - Browser IndexedDB and server-side SQLite are different stores with separate deletion/export behavior.
 - Define and test retention/deletion for source journals, bridge state, Monitor DB, browser storage, backups and external proxy logs.
 - Do not publish exact nest coordinates or station locations in public dashboards by default.
+
+- **GitHub branch governance (verified 29.11.2026):** the GitHub branch API reports `protected=false` for `main` in both Beekeeper-Monitor and BeeKeeper3000; both repository ruleset lists are empty. CI therefore is not currently enforced by branch protection. Before production changes, require pull requests and the relevant successful CI checks, block force-push and branch deletion, and enforce the rules for administrators. The checked-in [branch-protection helper](https://github.com/simonthomas-ai/BeeKeeper3000/blob/main/scripts/Set-VespaGuardBranchProtection.ps1) is dry-run by default; applying it requires a locally authenticated GitHub CLI with admin rights.
 
 ## Verification and acceptance
 
