@@ -28,7 +28,7 @@ def candidate(model_id, task, fmt):
 
 def valid_catalog():
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "status": "candidates_only_no_execution",
         "models": [
             candidate("hornet-model", "hornet_detection", "onnx"),
@@ -101,9 +101,17 @@ class ModelCatalogTests(unittest.TestCase):
                 validate(data)
 
     def test_rejects_invalid_top_level_and_boolean_schema_version(self):
-        for data in ([], {"schema_version": True, "status": "candidates_only_no_execution", "models": []}):
+        for data in (
+            [],
+            {"schema_version": True, "status": "candidates_only_no_execution", "models": []},
+        ):
             with self.subTest(data=data), self.assertRaises(ValueError):
                 validate(data)
+
+        old_schema = valid_catalog()
+        old_schema["schema_version"] = 1
+        with self.assertRaisesRegex(ValueError, "Unsupported model catalog schema"):
+            validate(old_schema)
 
     def test_rejects_non_object_rows_and_unknown_tasks(self):
         data = valid_catalog()
