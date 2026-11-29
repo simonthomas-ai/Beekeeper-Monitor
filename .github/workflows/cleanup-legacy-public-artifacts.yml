@@ -3,10 +3,15 @@ on:
   workflow_dispatch:
     inputs:
       confirm_delete:
-        description: "Delete only the fixed legacy-name allowlist created before 2026-11-29 UTC"
+        description: "Enable deletion (a separate exact phrase is also required)"
         required: true
         type: boolean
         default: false
+      confirm_phrase:
+        description: "Type DELETE-ALLOWLISTED-LEGACY-ARTIFACTS to authorize deletion"
+        required: false
+        type: string
+        default: ""
 permissions:
   contents: read
   actions: write
@@ -30,8 +35,13 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_API_URL: ${{ github.api_url }}
         run: python3 scripts/cleanup_legacy_public_artifacts.py --dry-run
-      - name: Delete exact legacy artifacts (explicit confirmation required)
-        if: inputs.confirm_delete == true
+      - name: Reject incomplete deletion confirmation
+        if: inputs.confirm_delete == true && inputs.confirm_phrase != 'DELETE-ALLOWLISTED-LEGACY-ARTIFACTS'
+        run: |
+          echo "::error::Deletion requires both the confirmation checkbox and the exact confirmation phrase."
+          exit 1
+      - name: Delete exact legacy artifacts (two explicit confirmations required)
+        if: inputs.confirm_delete == true && inputs.confirm_phrase == 'DELETE-ALLOWLISTED-LEGACY-ARTIFACTS'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
