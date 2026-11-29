@@ -10,9 +10,18 @@
   const PENDING_STATUS = 'rights_and_runtime_pending';
   const TASKS = new Set(['hornet_detection', 'varroa_sticky_board', 'varroa_on_bee']);
   const EXECUTION_FIELDS = ['enabled', 'active', 'inference_enabled', 'deployable', 'sha256', 'license_approved'];
+  const CATALOG_FIELDS = ['schema_version', 'status', 'models'];
+  const MODEL_FIELDS = ['id', 'task', 'upstream', 'commit', 'path', 'bytes', 'git_blob', 'format', 'review_status', 'license_evidence'];
 
   function invalid(reason) {
     return { ok: false, reason, options: [] };
+  }
+
+  function hasExactKeys(value, expectedFields) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const keys = Object.keys(value).sort();
+    const expected = [...expectedFields].sort();
+    return keys.length === expected.length && keys.every((key, index) => key === expected[index]);
   }
 
   const LICENSE_EVIDENCE_FIELDS = [
@@ -40,6 +49,7 @@
 
   function inspectCatalog(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return invalid('invalid_object');
+    if (!hasExactKeys(data, CATALOG_FIELDS)) return invalid('unexpected_catalog_fields');
     if (data.schema_version !== 2 || data.status !== CATALOG_STATUS) return invalid('unsupported_catalog');
     if (!Array.isArray(data.models) || data.models.length < 1 || data.models.length > 30) return invalid('invalid_model_list');
 
@@ -47,6 +57,7 @@
     const options = [];
     for (const model of data.models) {
       if (!model || typeof model !== 'object' || Array.isArray(model)) return invalid('invalid_candidate');
+      if (!hasExactKeys(model, MODEL_FIELDS)) return invalid('unexpected_candidate_fields');
       if (typeof model.id !== 'string' || !/^[a-z0-9-]{1,80}$/.test(model.id) || ids.has(model.id)) {
         return invalid('invalid_candidate_id');
       }
