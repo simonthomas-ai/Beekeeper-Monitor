@@ -14,6 +14,15 @@ def candidate(model_id, task, fmt):
         "git_blob": "a" * 40,
         "format": fmt,
         "review_status": "rights_and_runtime_pending",
+        "license_evidence": {
+            "file_path": "LICENSE",
+            "commit": "b" * 40,
+            "file_blob": "c" * 40,
+            "observed_repository_license": "GNU General Public License, version 3 (repository LICENSE text)",
+            "scope": "repository_license_file_only",
+            "model_weight_rights": "unverified",
+            "training_dataset_rights": "unverified",
+        },
     }
 
 
@@ -34,6 +43,25 @@ class ModelCatalogTests(unittest.TestCase):
         rows = validate(valid_catalog())
         self.assertEqual(len(rows), 3)
         self.assertTrue(all(len(row[5]) == 40 for row in rows))
+
+    def test_rejects_missing_or_overstated_repository_license_evidence(self):
+        data = valid_catalog()
+        del data["models"][0]["license_evidence"]
+        with self.assertRaisesRegex(ValueError, "requires pinned repository license-file evidence"):
+            validate(data)
+
+        mutations = (
+            ("commit", "d" * 40),
+            ("file_blob", "not-a-git-blob"),
+            ("scope", "all_rights_cleared"),
+            ("model_weight_rights", "approved"),
+            ("training_dataset_rights", "approved"),
+        )
+        for field, value in mutations:
+            data = valid_catalog()
+            data["models"][0]["license_evidence"][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate(data)
 
     def test_rejects_missing_or_malformed_commit_pin(self):
         for commit in (None, "", "main", "a" * 39, "G" * 40):
