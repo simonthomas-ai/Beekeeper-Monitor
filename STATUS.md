@@ -1,7 +1,7 @@
 ## Live-Audit-Snapshot – 29.11.2026 (nach Merge PR #388)
 
 ### Verifizierte Hauptzweige
-- **Beekeeper-Monitor main:** `9569c9dfae837deda2e829bbd59625f86c1ef32d` – PR [#388](https://github.com/simonthomas-ai/Beekeeper-Monitor/pull/388) wurde gemergt. Die autonome Kontrolle lädt keine Browser-Traces/Screenshots mehr als öffentliche Actions-Artefakte hoch. Die Prüfjobs sind auf `contents: read` begrenzt; `issues: write` liegt ausschließlich im separaten, Main-beschränkten Fehlerbenachrichtigungsjob.
+- **Beekeeper-Monitor main – letzte Code-/Sicherheitsänderung:** `9569c9dfae837deda2e829bbd59625f86c1ef32d` – PR [#388](https://github.com/simonthomas-ai/Beekeeper-Monitor/pull/388) wurde gemergt. Der aktuelle Main enthält danach nur noch den dokumentarischen Audit-Snapshot; keine weitere Runtime- oder Deploymentänderung. Die autonome Kontrolle lädt keine Browser-Traces/Screenshots mehr als öffentliche Actions-Artefakte hoch. Die Prüfjobs sind auf `contents: read` begrenzt; `issues: write` liegt ausschließlich im separaten, Main-beschränkten Fehlerbenachrichtigungsjob.
 - **BeeKeeper3000 main:** `2f4c3972e5d20c6bd91a8caddf0c99b9a4b9350a` – Dokumentationscommit. Runtime-Basis bleibt `93873249e4175dcf0e8ab507658def59f7cabfb4`.
 
 ### CI – Revisionen und Grenzen
