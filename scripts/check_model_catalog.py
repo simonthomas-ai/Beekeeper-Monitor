@@ -63,6 +63,25 @@ def validate(data):
             raise ValueError("Every model candidate requires an immutable 40-character commit pin")
         if model.get("review_status") != PENDING_STATUS:
             raise ValueError("Every candidate must remain explicitly rights/runtime pending")
+
+        evidence = model.get("license_evidence")
+        required_evidence_fields = {
+            "file_path", "commit", "file_blob", "observed_repository_license",
+            "scope", "model_weight_rights", "training_dataset_rights",
+        }
+        if not isinstance(evidence, dict) or set(evidence) != required_evidence_fields:
+            raise ValueError("Every candidate requires pinned repository license-file evidence")
+        if evidence.get("file_path") != "LICENSE" or evidence.get("commit") != commit:
+            raise ValueError("License evidence must refer to the candidate pinned upstream commit and LICENSE file")
+        if not isinstance(evidence.get("file_blob"), str) or not re.fullmatch(HEX40_PATTERN, evidence["file_blob"]):
+            raise ValueError("License evidence requires an immutable 40-character Git blob ID")
+        observed_license = evidence.get("observed_repository_license")
+        if not isinstance(observed_license, str) or not 1 <= len(observed_license.strip()) <= 240:
+            raise ValueError("Observed repository license text must be a bounded non-empty description")
+        if evidence.get("scope") != "repository_license_file_only":
+            raise ValueError("Repository license evidence must retain its limited scope")
+        if evidence.get("model_weight_rights") != "unverified" or evidence.get("training_dataset_rights") != "unverified":
+            raise ValueError("Repository license evidence must not approve model weights or training datasets")
         if any(key in model for key in EXECUTION_FIELDS | {"sha256", "license_approved"}):
             raise ValueError("Candidate catalog must not contain execution or unverified approval fields")
 
