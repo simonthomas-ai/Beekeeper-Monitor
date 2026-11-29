@@ -264,10 +264,10 @@ assert '"github/codeql-action/*"' in dependabot_config, "CodeQL action updates m
 # Keep their exposure window bounded and prevent broad directory uploads.
 for workflow_path in workflow_files:
     workflow_text = workflow_path.read_text(encoding="utf-8")
-    step_blocks = re.split(r"(?m)^\\s{6}- ", workflow_text)
+    step_blocks = re.split(r"(?m)^\s{6}- ", workflow_text)
     for step_block in step_blocks:
-        if re.search(r"(?m)^\\s+uses:\\s*actions/upload-artifact@", step_block):
-            retention = re.search(r"(?m)^\\s+retention-days:\\s*(\\d+)\\s*$", step_block)
+        if re.search(r"(?m)^\s+uses:\s*actions/upload-artifact@", step_block):
+            retention = re.search(r"(?m)^\s+retention-days:\s*(\d+)\s*$", step_block)
             assert retention, f"Artifact upload needs explicit retention: {workflow_path.name}"
             assert 1 <= int(retention.group(1)) <= 14, (
                 f"Artifact retention must be 1..14 days: {workflow_path.name}"
