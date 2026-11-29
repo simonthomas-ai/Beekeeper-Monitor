@@ -213,13 +213,20 @@ assert "Pushes auf `main` starten Softwaretests, aber keine PWA-Buildvorschau." 
 assert "workflow_dispatch" in deployment
 assert "weder ein herunterladbares PWA-Actions-Artefakt" in deployment
 
-# Manual browser diagnostics publish failure traces only, for one day.
+# Browser traces and screenshots can contain sensitive test data. These
+# manual diagnostics stay on the ephemeral runner; only sanitized job logs
+# and GITHUB_STEP_SUMMARY remain available in the public repository.
 for workflow in (browser_workflow, webkit_workflow):
     triggers = workflow.split("permissions:", 1)[0]
     assert "  workflow_dispatch:" in triggers
     assert not re.search(r"(?m)^  (?:push|pull_request|schedule):", triggers)
-    assert "        if: failure()" in workflow
-    assert "          retention-days: 1" in workflow
+    assert "actions/upload-artifact@" not in workflow
+    assert "actions/upload-pages-artifact@" not in workflow
+    assert "test-results/" not in workflow
+    assert "playwright-report/" not in workflow
+    assert "retention-days:" not in workflow
+    assert "GITHUB_STEP_SUMMARY" in workflow
+    assert "persist-credentials: false" in workflow
 
 # The autonomous workflow must not publish browser traces or screenshots
 # from this public repository. Issue write permission is isolated to a

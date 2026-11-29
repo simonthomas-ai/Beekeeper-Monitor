@@ -31,15 +31,5 @@ jobs:
         shell: bash
         run: |
           echo '## Browser integration tests' >> "$GITHUB_STEP_SUMMARY"
-          echo 'The test run above is authoritative; inspect logs and artifacts for failures.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'The test run above is authoritative; inspect job logs for failures. No browser traces or screenshots are uploaded.' >> "$GITHUB_STEP_SUMMARY"
           echo 'Coverage: persistence, JSON export/import, duplicate prevention, offline use, deletion, HTML injection, GPS denial, invalid files.' >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload browser failure traces and screenshots
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: browser-test-failures
-          path: |
-            test-results/
-            playwright-report/
-          if-no-files-found: ignore
-          retention-days: 1
