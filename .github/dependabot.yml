@@ -16,3 +16,8 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      # CodeQL init and analyze must move to the same immutable action revision.
+      codeql-action:
+        patterns:
+          - "github/codeql-action/*"
