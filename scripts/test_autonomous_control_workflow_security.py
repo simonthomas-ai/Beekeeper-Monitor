@@ -17,12 +17,14 @@ class AutonomousControlWorkflowSecurityTests(unittest.TestCase):
         self.assertNotIn("issues: write", workflow_permissions)
         control_header = self.text.split("  control:\n", 1)[1].split("    steps:\n", 1)[0]
         self.assertIn("permissions:\n      contents: read", control_header)
+        self.assertIn("if: github.ref == 'refs/heads/main'", control_header)
         self.assertNotIn("issues: write", control_header)
 
     def test_issue_write_is_isolated_to_notification_job(self):
         self.assertIn("  record-failed-checks:\n", self.text)
         notification = self.text.split("  record-failed-checks:\n", 1)[1]
         self.assertIn("needs: control", notification)
+        self.assertIn("github.ref == 'refs/heads/main'", notification)
         self.assertIn("permissions:\n      issues: write", notification)
         self.assertNotIn("contents: write", notification)
         self.assertIn("needs.control.outputs.static_result", notification)
