@@ -30,7 +30,7 @@ CHECKLIST_PROVENANCE = {
         "Bánki, O., Roskov, Y., Döring, M., Ower, G., Hernández Robles, D. R., "
         "Plata Corredor, C. A., Stjernegaard Jeppesen, T., Örn, A., Pape, T., "
         "Hobern, D., Garnett, S., Little, H., DeWalt, R. E., Miller, J., "
-        "Orrell, T., Aalbu, J., Abbott, J., Abreu, C., Acero P, A., et al. "
+        "Orrell, T., Aalbu, R., Abbott, J., Abreu, C., Acero P, A., et al. "
         "(2026). Catalogue of Life (2026-08-26 XR). Catalogue of Life "
         "Foundation, Amsterdam, Netherlands. https://doi.org/10.48580/dgyy9"
     ),
