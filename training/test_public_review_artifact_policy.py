@@ -172,17 +172,17 @@ class PublicReviewArtifactPolicyTests(unittest.TestCase):
         self.assertNotIn("test-results/", content)
         self.assertNotIn("playwright-report/", content)
 
-        workflow_permissions = content.split("permissions:\\n", 1)[1].split("concurrency:\\n", 1)[0]
+        workflow_permissions = content.split("permissions:\n", 1)[1].split("concurrency:\n", 1)[0]
         self.assertIn("contents: read", workflow_permissions)
         self.assertNotIn("issues: write", workflow_permissions)
 
-        control = content.split("  control:\\n", 1)[1].split("  record-failed-checks:\\n", 1)[0]
-        self.assertIn("permissions:\\n      contents: read", control)
+        control = content.split("  control:\n", 1)[1].split("  record-failed-checks:\n", 1)[0]
+        self.assertIn("permissions:\n      contents: read", control)
         self.assertNotIn("issues: write", control)
         self.assertIn("if: github.ref == 'refs/heads/main'", control)
 
-        notification = content.split("  record-failed-checks:\\n", 1)[1]
-        self.assertIn("permissions:\\n      issues: write", notification)
+        notification = content.split("  record-failed-checks:\n", 1)[1]
+        self.assertIn("permissions:\n      issues: write", notification)
         self.assertIn("needs: control", notification)
         self.assertIn("github.ref == 'refs/heads/main'", notification)
 
