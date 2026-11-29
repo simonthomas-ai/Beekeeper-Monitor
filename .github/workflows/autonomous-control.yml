@@ -87,7 +87,8 @@ jobs:
     if: >-
       always() &&
       github.ref == 'refs/heads/main' &&
-      (needs.control.outputs.static_result != 'success' ||
+      (needs.control.result != 'success' ||
+       needs.control.outputs.static_result != 'success' ||
        needs.control.outputs.browser_result != 'success' ||
        needs.control.outputs.readiness_result != 'success' ||
        needs.control.outputs.discovery_result != 'success')
@@ -98,6 +99,7 @@ jobs:
       - name: Record failed checks as a GitHub issue
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
+          CONTROL_JOB_RESULT: ${{ needs.control.result }}
           STATIC_RESULT: ${{ needs.control.outputs.static_result }}
           BROWSER_RESULT: ${{ needs.control.outputs.browser_result }}
           READINESS_RESULT: ${{ needs.control.outputs.readiness_result }}
@@ -106,6 +108,7 @@ jobs:
           script: |
             const title = '[Autarke Kontrolle] Fehlgeschlagene Projektprüfung';
             const results = {
+              'Control job': process.env.CONTROL_JOB_RESULT,
               'Static app': process.env.STATIC_RESULT,
               'Browser tests': process.env.BROWSER_RESULT,
               'Training readiness script': process.env.READINESS_RESULT,
