@@ -232,11 +232,11 @@ jobs:
         with:
           repository: simonthomas-ai/BeeKeeper3000
           # Pin the integration partner to a reviewed commit; avoid moving-main CI drift.
-          ref: 93873249e4175dcf0e8ab507658def59f7cabfb4
+          ref: 1a379c5b874bf7982ae32508e01ca213a597c3d7
           path: beekeeper3000
           persist-credentials: false
       - name: Verify pinned BeeKeeper3000 revision
-        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "93873249e4175dcf0e8ab507658def59f7cabfb4"
+        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "1a379c5b874bf7982ae32508e01ca213a597c3d7"
       - name: Beekeeper-Monitor fuer repo-uebergreifenden Vertrag auschecken
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -333,11 +333,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: simonthomas-ai/BeeKeeper3000
-          ref: 93873249e4175dcf0e8ab507658def59f7cabfb4
+          ref: 1a379c5b874bf7982ae32508e01ca213a597c3d7
           path: beekeeper3000
           persist-credentials: false
       - name: Verify pinned BeeKeeper3000 revision
-        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "93873249e4175dcf0e8ab507658def59f7cabfb4"
+        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "1a379c5b874bf7982ae32508e01ca213a597c3d7"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'

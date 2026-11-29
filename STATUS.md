@@ -1,3 +1,40 @@
+## Aktueller Live-Audit-Snapshot – 29.11.2026 (nach Merge PR #400)
+
+### Hauptzweige und verifizierte CI
+- **Beekeeper-Monitor main:** `74ddcb83228e4b545ed859d5a4b64823d0518bf8` – PR [#400](https://github.com/simonthomas-ai/Beekeeper-Monitor/pull/400) aktualisierte ausschließlich die BeeKeeper-Partner-Pins auf `1a379c5b874bf7982ae32508e01ca213a597c3d7`. Post-Merge-Gesamttest [#46303246280](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46303246280): 3/3 Jobs erfolgreich; Bridge-Integration und synthetischer Dataset-Export erfolgreich; keine Run-Artefakte.
+- **BeeKeeper3000 main:** `1a379c5b874bf7982ae32508e01ca213a597c3d7` – Quality Gates [#46298281917](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46298281917) 4/4, Network Tests [#46298281967](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46298281967) 3/3, Bridge Security [#46298281925](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46298281925) 2/2 und CodeQL [#46298281919](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46298281919) 2/2 erfolgreich.
+- Der letzte BeeKeeper-Supply-Chain-/SBOM-Lauf [#46266145284](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46266145284) ist auf dem vorherigen Runtime-Commit `08000fab` erfolgreich (5/5); `1a379c5` ist dokumentarisch. Sechs SBOM-/Audit-Artefakte sind bis 06.12.2026 vorhanden. Waspinator-Metadatenlauf [#46266145297](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46266145297) prüft nur Metadaten, keine Gewichte.
+
+### Neue Sicherheitsarbeit
+- BeeKeeper PR [#174](https://github.com/simonthomas-ai/BeeKeeper3000/pull/174), Head `2465a85942e48c045bc493cb6cfa4154cb03fff3`: SQLite-Datenbank und `-wal/-shm/-journal`-Sidecars werden zusätzlich auf reguläre Dateien und genau einen Hardlink geprüft. Hardlinks, Sonderdateien und nachträglich ersetzte Pfade werden fail-closed abgewiesen. Dokumentierte TOCTOU-Grenze bleibt; kein race-freier `openat/O_NOFOLLOW`-Ersatz.
+- PR #174 CI auf exakt diesem Head: Network reference tests [#46302952425](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46302952425) 3/3 Jobs, Linux-Python-Suite 125 Tests (1 Skip); Quality Gates [#46302952365](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46302952365) 4/4, Windows-Pfadtest 9 Tests (2 plattformbedingte Skips); CodeQL [#46302952394](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46302952394) beide Analysen erfolgreich. PR bleibt Draft bis reale Stationspfade geprüft sind.
+
+### Offene Integrationszweige
+- BeeKeeper PR [#165](https://github.com/simonthomas-ai/BeeKeeper3000/pull/165), Head `be21c4f64e32be266d81414b94e908e00872faf6`: sechs CI-Gruppen auf diesem Head erfolgreich (#46275711598, #46275711539, #46275711533, #46275711550, #46275711579, #46275711569). Gegen Main `1a379c5` 10 Commits ahead / 1 behind; keine neuen Läufe auf aktualisierter Basis. Main verwendet weiter `origin = value.get("origin", "camera")`; PR #165 quarantänisiert fehlende Herkunft. Nicht mergen ohne Stationssicherung und Altclientprüfung.
+- Monitor PR [#397](https://github.com/simonthomas-ai/Beekeeper-Monitor/pull/397), Head `9cd4dae592233bfa6b234b942779fc4cd1a99840`: vier frühere Prüfgruppen erfolgreich (#46275773114, #46275773062, #46275773006, #46275773016), aber 8 Commits ahead / 2 behind gegenüber aktuellem Main und nicht mergebar. Nach BeeKeeper-Merge neu aufbauen.
+- Monitor PR [#398](https://github.com/simonthomas-ai/Beekeeper-Monitor/pull/398), Head `cab4bdfda3afb5a7839c9964508e7a3f4c2443bb`: drei Prüfgruppen erfolgreich (#46290927741, #46290927755, #46290927765), 22 ahead / 1 behind. Modellkatalog-Schema v2 und Lizenz-Evidenz bleiben Draft, weil die Änderung öffentlich auslieferbare PWA-Dateien betrifft und Pages-Quelle ungeklärt ist.
+
+### Deployment, Sicherheit und Datenschutz
+- Beide Repositories sind öffentlich. Monitor-Metadaten melden `has_pages=true`, BeeKeeper `has_pages=false`; kein `gh-pages`-Branch gefunden. Monitor `pages.yml` ist nur manueller Verify-/Local-Staging-Workflow; `private-pwa.yml` lädt kein Artefakt hoch. Die tatsächliche Pages-Quelle ist über die verbundene Schnittstelle nicht lesbar; bestehende branchbasierte Veröffentlichung kann nicht ausgeschlossen werden. Kein Deployment ausgelöst.
+- Beide Main-Branches melden `protected=false`; Rulesets-API liefert `[]`. Die verbundene GitHub-Steuerung bietet keine Branch-Protection-/Ruleset-Schreibaktion. Keine Umgehung.
+- `impressum.html` und `datenschutz.html` enthalten weiterhin Betreiber-, Anschrift-, Kontakt- und Rechtsgrundlagen-Platzhalter. Browser-IndexedDB/SQLite und Exporte besitzen keine zusätzliche anwendungsseitige Verschlüsselung; JSON-Exporte können Fotos, Notizen und genaue GPS-Koordinaten enthalten.
+- Root-`LICENSE` fehlt in beiden Repositories. BeeKeeper `LICENSES.md` ist ausdrücklich vorläufig; `THIRD_PARTY_NOTICES.md` hält fest, dass ursprüngliche Hornet3000-Quelle und maßgebliche Copyright-/Lizenznotices im veröffentlichten Baum fehlen. Keine pauschale Weitergabefreigabe.
+- Aktuelle Run-Artefakte des Monitor-Post-Merge-Gesamttests sind leer. BeeKeeper-Supply-Chain stellt sechs SBOM-/Audit-Artefakte für sieben Tage bereit; Monitor-Taxonomieaudit [#46249517108](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46249517108) erzeugte ein 14-Tage-Artefakt. Eine vollständige historische PWA-Artefaktinventur wurde in diesem Lauf nicht ausgeführt; keine alten Artefakte als gelöscht annehmen.
+
+### Modell-, Datensatz- und Feldbereitschaft
+- Monitor-Main enthält sechs Modellkandidaten mit `rights_and_runtime_pending`; BeeKeeper-Checkout enthält keine freigegebenen Modellgewichte. PR #398 dokumentiert gepinnte Repository-LICENSE-Evidenz, nicht automatisch die Rechte an Gewichten oder Trainingsbildern.
+- Der GBIF Catalogue of Life Extended Release, Checklist-Key `7ddf754f-d193-4cc9-b351-99906754a03b`, ist auf GBIF mit CC BY 4.0 und DOI `10.48580/dgyy9` verzeichnet. Der Audit-CSV fehlt derzeit noch eine explizite DOI-/Lizenzattribution; Issue [#401](https://github.com/simonthomas-ai/Beekeeper-Monitor/issues/401) erfasst dies. Die projektkuratierte Seed-CSV hat keine eigene Lizenzangabe und darf nicht mit der GBIF-Lizenz gleichgesetzt werden.
+- Post-Merge-Gesamttest #46303246280 meldet `MODEL_STATUS=failure`, `TRAINING_STATUS=failure`, `ANNOTATIONS_STATUS=failure`, 23 offene Freigabepunkte und Freigabestatus GESPERRT. `datasets/beekeeper/` und `training/reviewed-annotations.json` fehlen.
+- Es gibt keinen nachgewiesenen realen Hornet3000-Kamera-/Modell-Producer-Datenpfad zur Source API (Issue [#172](https://github.com/simonthomas-ai/BeeKeeper3000/issues/172)). Die Bridge-E2E-Prüfungen sind synthetisch/Loopback, keine physische Stations- oder Raspberry-Pi-Dauerabnahme. 99-%-Erkennungsqualität ist nicht nachgewiesen.
+
+### Nächster sicherer Schritt
+1. Station geordnet stoppen, konsistente SQLite-Sicherung einschließlich WAL-/Checkpoint-Prüfung erstellen und ausschließlich die Kopie lesend auf Herkunft/Integrität prüfen.
+2. Alte Stationsclients prüfen, dann BeeKeeper PR #165 aktualisieren und erneut alle sechs CI-Gruppen ausführen.
+3. Danach Monitor PR #397 auf den endgültigen BeeKeeper-Main-Pin aktualisieren.
+4. Admin prüft Pages-Quelle und richtet Branch-Schutz/Required Checks ein; Eigentümer führt die read-only Inventur historischer Actions-Artefakte aus.
+5. KI bleibt gesperrt, bis Rechte an Gewichten/Bildern, menschliche Annotationen, unabhängige Feld-Holdouts und der echte Producer-Vertrag nachgewiesen sind.
+
+---
 ## Live-Audit-Snapshot – 29.11.2026 (nach Merge PR #388)
 
 ### Verifizierte Hauptzweige
