@@ -53,7 +53,20 @@ test('mobile gallery: finger drag creates and clears a box',async({page})=>{
  await page.mouse.move(b.x,b.y,{steps:5});
  await page.mouse.up();
  await expect(page.locator('#overlay rect')).toHaveCount(1);
- await page.locator('#clear').click();
+ const clearButton=page.locator('#clear');
+ const touchEnabled=await page.evaluate(()=>navigator.maxTouchPoints>0);
+ if(touchEnabled){
+  const clearRect=await clearButton.boundingBox();
+  expect(clearRect).toBeTruthy();
+  // On the iPhone emulation use a real touchscreen tap, not a mouse click.
+  await page.touchscreen.tap(clearRect.x+clearRect.width/2,clearRect.y+clearRect.height/2);
+ }else{
+  await clearButton.click();
+ }
+ await expect.poll(async()=>page.evaluate(()=>{
+  const data=JSON.parse(localStorage.getItem('vespaguard-review-v1-Vespa velutina')||'{}');
+  return data['101']?.boxes?.length??-1;
+ })).toBe(0);
  await expect(page.locator('#overlay rect')).toHaveCount(0);
 });
 test('mobile gallery: JSON export remains explicitly unapproved',async({page})=>{
