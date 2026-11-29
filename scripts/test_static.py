@@ -163,7 +163,7 @@ assert 'id="camera-model"' in html
 assert 'id="camera-model-status"' in html
 assert 'id="camera-model-active"' in html
 assert 'src="./camera-model-selector.js" defer' in html
-assert model_candidates["schema_version"] == 1
+assert model_candidates["schema_version"] == 2
 assert model_candidates["status"] == "candidates_only_no_execution"
 assert len(model_candidates["models"]) == 6
 assert all(row.get("review_status") == "rights_and_runtime_pending" for row in model_candidates["models"])
