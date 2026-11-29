@@ -82,7 +82,9 @@ class EuropeanTaxaAuditAttributionTests(unittest.TestCase):
             row["checklist_source_url"],
             "https://www.gbif.org/dataset/7ddf754f-d193-4cc9-b351-99906754a03b",
         )
-        self.assertIn("Catalogue of Life Extended Release", row["checklist_citation"])
+        self.assertIn("Catalogue of Life Foundation, Amsterdam, Netherlands", row["checklist_citation"])
+        self.assertIn("Catalogue of Life (2026-08-26 XR)", row["checklist_citation"])
+        self.assertIn("https://doi.org/10.48580/dgyy9", row["checklist_citation"])
         self.assertEqual(
             row["seed_list_rights_status"], "undeclared_pending_review"
         )

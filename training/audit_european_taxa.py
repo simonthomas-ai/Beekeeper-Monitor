@@ -27,8 +27,12 @@ CHECKLIST_PROVENANCE = {
     "checklist_license_url": "https://creativecommons.org/licenses/by/4.0/",
     "checklist_source_url": f"https://www.gbif.org/dataset/{CHECKLIST}",
     "checklist_citation": (
-        "Catalogue of Life (2026): Catalogue of Life Extended Release, "
-        "2026-08-26 XR. DOI: 10.48580/dgyy9."
+        "Bánki, O., Roskov, Y., Döring, M., Ower, G., Hernández Robles, D. R., "
+        "Plata Corredor, C. A., Stjernegaard Jeppesen, T., Örn, A., Pape, T., "
+        "Hobern, D., Garnett, S., Little, H., DeWalt, R. E., Miller, J., "
+        "Orrell, T., Aalbu, J., Abbott, J., Abreu, C., Acero P, A., et al. "
+        "(2026). Catalogue of Life (2026-08-26 XR). Catalogue of Life "
+        "Foundation, Amsterdam, Netherlands. https://doi.org/10.48580/dgyy9"
     ),
     "seed_list_rights_status": "undeclared_pending_review",
     "seed_list_license": "not_declared",
