@@ -30,7 +30,7 @@
 
   function inspectCatalog(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return invalid('invalid_object');
-    if (data.schema_version !== 1 || data.status !== CATALOG_STATUS) return invalid('unsupported_catalog');
+    if (data.schema_version !== 2 || data.status !== CATALOG_STATUS) return invalid('unsupported_catalog');
     if (!Array.isArray(data.models) || data.models.length < 1 || data.models.length > 30) return invalid('invalid_model_list');
 
     const ids = new Set();
