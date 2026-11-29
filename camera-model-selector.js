@@ -15,10 +15,20 @@
     return { ok: false, reason, options: [] };
   }
 
+  const LICENSE_EVIDENCE_FIELDS = [
+    "file_path", "commit", "file_blob", "observed_repository_license",
+    "scope", "model_weight_rights", "training_dataset_rights"
+  ];
+
   function hasUnapprovedLicenseEvidence(model) {
     const evidence = model && model.license_evidence;
-    return !!evidence && typeof evidence === "object" && !Array.isArray(evidence) &&
-      evidence.file_path === "LICENSE" && evidence.commit === model.commit &&
+    if (!evidence || typeof evidence !== "object" || Array.isArray(evidence)) return false;
+    const keys = Object.keys(evidence).sort();
+    const expected = [...LICENSE_EVIDENCE_FIELDS].sort();
+    if (keys.length !== expected.length || keys.some((key, index) => key !== expected[index])) {
+      return false;
+    }
+    return evidence.file_path === "LICENSE" && evidence.commit === model.commit &&
       typeof evidence.file_blob === "string" && /^[0-9a-f]{40}$/.test(evidence.file_blob) &&
       typeof evidence.observed_repository_license === "string" &&
       evidence.observed_repository_license.trim().length > 0 &&
