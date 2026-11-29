@@ -1,9 +1,12 @@
 """Tests for the read-only legacy Actions artifact inventory."""
 from __future__ import annotations
 
+from contextlib import redirect_stderr
 from datetime import datetime, timezone
+from io import StringIO
 import json
 import os
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 from urllib.parse import urlparse
@@ -13,6 +16,7 @@ from scripts.inventory_legacy_public_artifacts import (
     API_BASE,
     CUTOFF,
     InventoryError,
+    _NoRedirect,
     _request,
     list_artifacts,
     main,
@@ -124,6 +128,16 @@ class LegacyArtifactInventoryTests(unittest.TestCase):
             _request(API_BASE, "test-token", "/actions/artifacts/123", opener)
         self.assertEqual(opener.requests, [])
 
+    def test_redirect_handler_does_not_follow_redirects(self):
+        from urllib.request import Request
+        handler = _NoRedirect()
+        request = Request("https://api.github.com/repos/example/repo/actions/artifacts")
+        self.assertIsNone(
+            handler.redirect_request(
+                request, None, 302, "Found", {}, "https://evil.example/collect"
+            )
+        )
+
     def test_non_success_status_and_redirect_fail_closed(self):
         for status in (301, 302, 403, 404, 500):
             with self.subTest(status=status):
@@ -172,9 +186,33 @@ class LegacyArtifactInventoryTests(unittest.TestCase):
     def test_cli_has_no_delete_option_or_delete_function(self):
         from scripts import inventory_legacy_public_artifacts as module
         self.assertFalse(hasattr(module, "delete_selected"))
-        with self.assertRaises(SystemExit) as exc:
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as exc:
             main(["--delete"])
         self.assertEqual(exc.exception.code, 2)
+
+    def test_workflow_is_manual_owner_scoped_and_read_only(self):
+        workflow_path = (
+            Path(__file__).resolve().parents[1]
+            / ".github"
+            / "workflows"
+            / "inventory-legacy-public-artifacts.yml"
+        )
+        workflow = workflow_path.read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("github.ref == 'refs/heads/main'", workflow)
+        self.assertIn("github.actor == 'simonthomas-ai'", workflow)
+        self.assertIn("contents: read", workflow)
+        self.assertIn("actions: read", workflow)
+        self.assertNotIn("actions: write", workflow)
+        self.assertNotIn("pull_request:", workflow)
+        self.assertNotIn("push:", workflow)
+        self.assertNotIn("upload-artifact", workflow)
+        self.assertNotIn("deploy-pages", workflow)
+        self.assertNotIn("DELETE", workflow.upper())
+        self.assertIn(
+            "python3 scripts/inventory_legacy_public_artifacts.py --dry-run",
+            workflow,
+        )
 
     def test_cutoff_is_fixed_and_timezone_aware(self):
         self.assertEqual(CUTOFF.isoformat(), "2026-11-29T00:00:00+00:00")
