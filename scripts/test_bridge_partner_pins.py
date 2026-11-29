@@ -11,7 +11,7 @@ WORKFLOWS = (
 )
 PIN = re.compile(r"^\s*ref:\s*([0-9a-f]{40})\s*(?:#.*)?$", re.MULTILINE)
 
-EXPECTED_PARTNER_SHA = "08000fabcb3ba1687764a7dd95c1d28b3d054533"
+EXPECTED_PARTNER_SHA = "1a379c5b874bf7982ae32508e01ca213a597c3d7"
 
 def partner_pins(text):
     # Require the immutable SHA directly after the named partner checkout.
