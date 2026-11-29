@@ -28,3 +28,4 @@ jobs:
           name: european-apiary-taxon-audit
           path: training/european-apiary-taxonomy-audit.csv
           if-no-files-found: ignore
+          retention-days: 14

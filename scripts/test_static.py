@@ -257,3 +257,22 @@ assert len(codeql_action_refs) == 2, "CodeQL init and analyze must both be pinne
 assert len(set(codeql_action_refs)) == 1, "CodeQL init and analyze must use the same immutable SHA"
 dependabot_config = (root/".github/dependabot.yml").read_text()
 assert '"github/codeql-action/*"' in dependabot_config, "CodeQL action updates must be grouped"
+
+
+# Safety regression: public Actions artifacts must have short, explicit retention.
+# Public CI artifacts in this repository are aggregate engineering reports only.
+# Keep their exposure window bounded and prevent broad directory uploads.
+for workflow_path in workflow_files:
+    workflow_text = workflow_path.read_text(encoding="utf-8")
+    step_blocks = re.split(r"(?m)^\s{6}- ", workflow_text)
+    for step_block in step_blocks:
+        if re.search(r"(?m)^\s+uses:\s*actions/upload-artifact@", step_block):
+            retention = re.search(r"(?m)^\s+retention-days:\s*(\d+)\s*$", step_block)
+            assert retention, f"Artifact upload needs explicit retention: {workflow_path.name}"
+            assert 1 <= int(retention.group(1)) <= 14, (
+                f"Artifact retention must be 1..14 days: {workflow_path.name}"
+            )
+
+drc_workflow = (root / ".github" / "workflows" / "kicad-drc.yml").read_text(encoding="utf-8")
+assert "path: build/kicad/drc-report.txt" in drc_workflow
+assert not re.search(r"(?m)^\s*path:\s*build/kicad/\s*$", drc_workflow)
