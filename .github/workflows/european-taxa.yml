@@ -5,6 +5,7 @@ on:
     paths:
       - 'training/european-apiary-priority-taxa.csv'
       - 'training/audit_european_taxa.py'
+      - 'training/test_audit_european_taxa.py'
       - '.github/workflows/european-taxa.yml'
 permissions:
   contents: read
@@ -19,6 +20,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
+      - name: Run offline taxonomy audit unit tests
+        run: python -m unittest training.test_audit_european_taxa -v
       - name: Match names against Catalogue of Life XR
         run: python training/audit_european_taxa.py
       - name: Upload audit for review
