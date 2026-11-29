@@ -21,7 +21,7 @@ MODEL_FIELDS = {
 def validate(data):
     if not isinstance(data, dict):
         raise ValueError("Model catalog must be a JSON object")
-    if set(data) != TOP_LEVEL_FIELDS:
+    if set(data) - TOP_LEVEL_FIELDS:
         raise ValueError("Model catalog has unknown or missing top-level fields")
     if type(data.get("schema_version")) is not int or data.get("schema_version") != 2:
         raise ValueError("Unsupported model catalog schema")
@@ -37,8 +37,10 @@ def validate(data):
     for model in models:
         if not isinstance(model, dict):
             raise ValueError("Each model candidate must be an object")
-        if set(model) != MODEL_FIELDS:
-            raise ValueError("Model candidate has unknown or missing fields")
+        if any(key in model for key in EXECUTION_FIELDS | {"sha256", "license_approved"}):
+            raise ValueError("Candidate catalog must not contain execution or unverified approval fields")
+        if set(model) - MODEL_FIELDS:
+            raise ValueError("Model candidate has unknown fields")
         mid = model.get("id")
         if not isinstance(mid, str) or not re.fullmatch(r"[a-z0-9-]+", mid) or mid in ids:
             raise ValueError("Invalid or duplicate model ID")
@@ -91,9 +93,6 @@ def validate(data):
             raise ValueError("Repository license evidence must retain its limited scope")
         if evidence.get("model_weight_rights") != "unverified" or evidence.get("training_dataset_rights") != "unverified":
             raise ValueError("Repository license evidence must not approve model weights or training datasets")
-        if any(key in model for key in EXECUTION_FIELDS | {"sha256", "license_approved"}):
-            raise ValueError("Candidate catalog must not contain execution or unverified approval fields")
-
         task = model.get("task")
         if not isinstance(task, str) or task not in ALLOWED_TASKS:
             raise ValueError("Unknown model task")
