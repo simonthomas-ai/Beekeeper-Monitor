@@ -12,6 +12,7 @@ import json
 import os
 import sys
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 REPOSITORY = "simonthomas-ai/Beekeeper-Monitor"
@@ -60,6 +61,7 @@ def select_legacy_artifacts(artifacts: list[dict], cutoff: datetime = CUTOFF) ->
         if (
             type(artifact_id) is not int
             or artifact_id <= 0
+            or not isinstance(name, str)
             or name not in ALLOWED_NAMES
             or artifact.get("expired") is not False
             or created_at is None
@@ -82,8 +84,20 @@ def select_legacy_artifacts(artifacts: list[dict], cutoff: datetime = CUTOFF) ->
 
 
 def _request(api_base: str, token: str, path: str, method: str = "GET", opener=None):
-    if not api_base.startswith("https://"):
-        raise CleanupError("GitHub API base must use HTTPS")
+    try:
+        parsed_api = urlsplit(api_base)
+        parsed_api.port  # Reject malformed ports before constructing a request.
+    except (TypeError, ValueError):
+        raise CleanupError("GitHub API base is invalid") from None
+    if (
+        parsed_api.scheme != "https"
+        or not parsed_api.hostname
+        or parsed_api.username is not None
+        or parsed_api.password is not None
+        or parsed_api.query
+        or parsed_api.fragment
+    ):
+        raise CleanupError("GitHub API base must be a credential-free HTTPS URL")
     if not token or any(ord(char) < 33 or ord(char) > 126 for char in token):
         raise CleanupError("GITHUB_TOKEN is missing or malformed")
     request = Request(
