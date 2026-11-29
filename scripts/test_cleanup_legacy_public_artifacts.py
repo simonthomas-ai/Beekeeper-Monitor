@@ -3,15 +3,20 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
+import os
 import unittest
+from unittest.mock import patch
 from urllib.parse import urlparse
 
 from scripts.cleanup_legacy_public_artifacts import (
     ALLOWED_NAMES,
     CUTOFF,
+    CONFIRMATION,
+    REPOSITORY,
     CleanupError,
     delete_selected,
     list_artifacts,
+    main,
     _request,
     select_legacy_artifacts,
 )
@@ -125,6 +130,25 @@ class LegacyArtifactCleanupTests(unittest.TestCase):
                 [{"id": 99, "name": "vespaguard-private-pwa"}],
                 opener,
             )
+
+    def test_main_defaults_to_dry_run_and_never_deletes(self):
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": REPOSITORY, "GITHUB_TOKEN": "test-token"}, clear=True):
+            with patch("scripts.cleanup_legacy_public_artifacts.list_artifacts", return_value=[]), \\
+                 patch("scripts.cleanup_legacy_public_artifacts.delete_selected") as delete:
+                self.assertEqual(main([]), 0)
+                delete.assert_not_called()
+
+    def test_delete_requires_confirmation_before_listing_or_deleting(self):
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": REPOSITORY, "GITHUB_TOKEN": "test-token"}, clear=True):
+            with patch("scripts.cleanup_legacy_public_artifacts.list_artifacts") as listing, \\
+                 patch("scripts.cleanup_legacy_public_artifacts.delete_selected") as delete:
+                with self.assertRaises(CleanupError):
+                    main(["--delete"])
+                listing.assert_not_called()
+                delete.assert_not_called()
+
+    def test_explicit_confirmation_is_a_distinct_fixed_string(self):
+        self.assertEqual(CONFIRMATION, "DELETE-ALLOWLISTED-LEGACY-ARTIFACTS")
 
     def test_api_base_must_be_credential_free_https(self):
         opener = FakeOpener([])
