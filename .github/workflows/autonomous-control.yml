@@ -119,7 +119,7 @@ jobs:
               `Protokolle und Artefakte: ${runUrl}`,
               '',
               'Bitte Ursache prüfen. Keine automatische Codeänderung oder Lizenzfreigabe.'
-            ].join('\\n');
+            ].join('\n');
             const { data: issues } = await github.rest.issues.listForRepo({
               ...context.repo, state: 'open', per_page: 100
             });
@@ -127,7 +127,7 @@ jobs:
             if (existing) {
               await github.rest.issues.createComment({
                 ...context.repo, issue_number: existing.number,
-                body: `Erneuter Fehler: ${runUrl}\\n\\n${failed.map(([name, status]) => `- ${name}: ${status}`).join('\\n')}`
+                body: `Erneuter Fehler: ${runUrl}\n\n${failed.map(([name, status]) => `- ${name}: ${status}`).join('\n')}`
               });
             } else {
               await github.rest.issues.create({...context.repo, title, body});
