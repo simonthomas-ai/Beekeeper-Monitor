@@ -27,6 +27,8 @@ class AutonomousControlWorkflowSecurityTests(unittest.TestCase):
         self.assertIn("github.ref == 'refs/heads/main'", notification)
         self.assertIn("permissions:\n      issues: write", notification)
         self.assertNotIn("contents: write", notification)
+        self.assertIn("needs.control.result != 'success'", notification)
+        self.assertIn("CONTROL_JOB_RESULT: ${{ needs.control.result }}", notification)
         self.assertIn("needs.control.outputs.static_result", notification)
         self.assertIn("needs.control.outputs.discovery_result", notification)
 
