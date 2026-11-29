@@ -16,7 +16,7 @@ EXECUTION_FIELDS = {"enabled", "active", "inference_enabled", "deployable"}
 def validate(data):
     if not isinstance(data, dict):
         raise ValueError("Model catalog must be a JSON object")
-    if type(data.get("schema_version")) is not int or data.get("schema_version") != 1:
+    if type(data.get("schema_version")) is not int or data.get("schema_version") != 2:
         raise ValueError("Unsupported model catalog schema")
     if data.get("status") != "candidates_only_no_execution":
         raise ValueError("Model catalog must be explicitly non-deployable")
