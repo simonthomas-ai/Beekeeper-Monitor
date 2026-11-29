@@ -133,19 +133,19 @@ class LegacyArtifactCleanupTests(unittest.TestCase):
 
     def test_main_defaults_to_dry_run_and_never_deletes(self):
         with patch.dict(os.environ, {"GITHUB_REPOSITORY": REPOSITORY, "GITHUB_TOKEN": "test-token"}, clear=True):
-            with patch("scripts.cleanup_legacy_public_artifacts.list_artifacts", return_value=[]), \\
-                 patch("scripts.cleanup_legacy_public_artifacts.delete_selected") as delete:
-                self.assertEqual(main([]), 0)
-                delete.assert_not_called()
+            with patch("scripts.cleanup_legacy_public_artifacts.list_artifacts", return_value=[]):
+                with patch("scripts.cleanup_legacy_public_artifacts.delete_selected") as delete:
+                    self.assertEqual(main([]), 0)
+                    delete.assert_not_called()
 
     def test_delete_requires_confirmation_before_listing_or_deleting(self):
         with patch.dict(os.environ, {"GITHUB_REPOSITORY": REPOSITORY, "GITHUB_TOKEN": "test-token"}, clear=True):
-            with patch("scripts.cleanup_legacy_public_artifacts.list_artifacts") as listing, \\
-                 patch("scripts.cleanup_legacy_public_artifacts.delete_selected") as delete:
-                with self.assertRaises(CleanupError):
-                    main(["--delete"])
-                listing.assert_not_called()
-                delete.assert_not_called()
+            with patch("scripts.cleanup_legacy_public_artifacts.list_artifacts") as listing:
+                with patch("scripts.cleanup_legacy_public_artifacts.delete_selected") as delete:
+                    with self.assertRaises(CleanupError):
+                        main(["--delete"])
+                    listing.assert_not_called()
+                    delete.assert_not_called()
 
     def test_explicit_confirmation_is_a_distinct_fixed_string(self):
         self.assertEqual(CONFIRMATION, "DELETE-ALLOWLISTED-LEGACY-ARTIFACTS")
