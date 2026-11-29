@@ -244,3 +244,16 @@ assert "issues: write" not in autonomous_control
 autonomous_notification = autonomous_workflow.split("  record-failed-checks:\n", 1)[1]
 assert "permissions:\n      issues: write" in autonomous_notification
 assert "github.ref == 'refs/heads/main'" in autonomous_notification
+
+
+# CodeQL init/analyze are a single versioned pair. Separate Dependabot PRs
+# would mix action releases and make the analysis fail during post-action.
+codeql_workflow = (root/".github/workflows/codeql.yml").read_text()
+codeql_action_refs = re.findall(
+    r"(?m)^\s*uses:\s*github/codeql-action/(?:init|analyze)@([0-9a-f]{40})",
+    codeql_workflow,
+)
+assert len(codeql_action_refs) == 2, "CodeQL init and analyze must both be pinned"
+assert len(set(codeql_action_refs)) == 1, "CodeQL init and analyze must use the same immutable SHA"
+dependabot_config = (root/".github/dependabot.yml").read_text()
+assert '"github/codeql-action/*"' in dependabot_config, "CodeQL action updates must be grouped"
