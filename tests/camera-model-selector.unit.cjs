@@ -81,6 +81,16 @@ test('rejects missing or overstated repository license evidence', () => {
   assert.equal(inspectCatalog(unknownField).ok, false);
 });
 
+test('rejects unknown top-level and candidate fields', () => {
+  const unknownTopLevel = structuredClone(catalog);
+  unknownTopLevel.active_model = 'unreviewed-model';
+  assert.equal(inspectCatalog(unknownTopLevel).reason, 'unexpected_catalog_fields');
+
+  const unknownCandidate = structuredClone(catalog);
+  unknownCandidate.models[0].weights_url = 'https://example.invalid/weights.pt';
+  assert.equal(inspectCatalog(unknownCandidate).reason, 'unexpected_candidate_fields');
+});
+
 test('rejects unsafe candidate paths and malformed revisions', () => {
   const unsafe = structuredClone(catalog);
   unsafe.models[0].path = '../weights/model.onnx';
