@@ -29,7 +29,7 @@ test('qualifying detection raises exactly one unconfirmed warning',async({page})
  await page.waitForFunction(()=>typeof window.BeekeeperAlerts?.process==='function');
  await page.locator('#alert-enabled').check();
  const result=await page.evaluate(()=>{
-  const mk=(c,conf,label='vespa_velutina')=>{const now=new Date().toISOString();return {event_id:c.repeat(64),received_at:now,event:{kind:'camera_detection',device_id:'station-1',timestamp:now,payload:{label,confidence:conf}}};};
+  const mk=(c,conf,label='vespa_velutina')=>{const now=new Date().toISOString();return {event_id:c.repeat(64),received_at:now,event:{kind:'camera_detection',device_id:'station-1',timestamp:now,payload:{label,confidence:conf,verification_status:'unverified'}}};};
   window.BeekeeperAlerts.process([mk('a',0.99),mk('b',1,'vespa_crabro'),mk('c',1)]);
   const first=document.querySelectorAll('#alert-list li').length;
   window.BeekeeperAlerts.process([mk('c',1)]);
@@ -87,7 +87,7 @@ test('disabled alert stays silent for qualifying detections',async({page})=>{
  await page.goto('/');
  const count=await page.evaluate(()=>{
   const now=new Date().toISOString();
-  window.BeekeeperAlerts.process([{event_id:'d'.repeat(64),received_at:now,event:{kind:'camera_detection',device_id:'s',timestamp:now,payload:{label:'vespa_velutina',confidence:1}}}]);
+  window.BeekeeperAlerts.process([{event_id:'d'.repeat(64),received_at:now,event:{kind:'camera_detection',device_id:'s',timestamp:now,payload:{label:'vespa_velutina',confidence:1,verification_status:'unverified'}}}]);
   return document.querySelectorAll('#alert-list li').length;
  });
  expect(count).toBe(0);

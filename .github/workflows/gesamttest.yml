@@ -39,8 +39,11 @@ jobs:
         run: |
           python3 -m json.tool manifest.webmanifest >/dev/null
           python3 -m unittest scripts.test_audit_workflow_action_pins -v
+          python3 -m unittest scripts.test_autonomous_control_workflow_security -v
+          python3 -m unittest scripts.test_public_browser_artifact_policy -v
           python3 -m unittest scripts.test_cc0_workflow_publication_policy -v
           python3 -m unittest training.test_public_review_artifact_policy -v
+          python3 -m unittest scripts.test_inventory_legacy_public_artifacts -v
           python3 -m unittest scripts.test_bridge_partner_pins -v
           python3 -m unittest tests.test_model_readiness -v
           python3 scripts/audit_workflow_action_pins.py
@@ -229,11 +232,11 @@ jobs:
         with:
           repository: simonthomas-ai/BeeKeeper3000
           # Pin the integration partner to a reviewed commit; avoid moving-main CI drift.
-          ref: 657e5a611de8aa34e9b07408a873580438342f08
+          ref: 902cffdb7b16e33ab8e5fcccbdc8d250de3218ca
           path: beekeeper3000
           persist-credentials: false
       - name: Verify pinned BeeKeeper3000 revision
-        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "657e5a611de8aa34e9b07408a873580438342f08"
+        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "902cffdb7b16e33ab8e5fcccbdc8d250de3218ca"
       - name: Beekeeper-Monitor fuer repo-uebergreifenden Vertrag auschecken
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -349,11 +352,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: simonthomas-ai/BeeKeeper3000
-          ref: 657e5a611de8aa34e9b07408a873580438342f08
+          ref: 902cffdb7b16e33ab8e5fcccbdc8d250de3218ca
           path: beekeeper3000
           persist-credentials: false
       - name: Verify pinned BeeKeeper3000 revision
-        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "657e5a611de8aa34e9b07408a873580438342f08"
+        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "902cffdb7b16e33ab8e5fcccbdc8d250de3218ca"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'

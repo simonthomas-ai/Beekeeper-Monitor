@@ -44,6 +44,9 @@
     const event = row.event && typeof row.event === 'object' ? row.event : null;
     const payload = event && event.payload && typeof event.payload === 'object' ? event.payload : null;
     if (!event || !payload || !KINDS.has(event.kind)) return null;
+    // Camera alerts require an explicit unverified marker from the bridge contract.
+    // Missing or contradictory status must fail closed instead of being inferred.
+    if (event.kind === 'camera_detection' && payload.verification_status !== 'unverified') return null;
     // BeeKeeper3000 deliberately prefixes unverified species labels.
     // Accept only the exact velutina bridge label, never arbitrary prefixes.
     if (payload.label !== TARGET_LABEL && payload.label !== BRIDGE_TARGET_LABEL) return null;

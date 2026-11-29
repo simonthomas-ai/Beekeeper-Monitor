@@ -29,14 +29,4 @@ jobs:
         if: always()
         run: |
           echo '## Safari / iPhone browser checks' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Playwright WebKit desktop and iPhone 13 emulation. Camera and microphone are mocked, not physical hardware.' >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload WebKit failures
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: webkit-failure-artifacts
-          path: |
-            test-results/
-            playwright-report/
-          if-no-files-found: ignore
-          retention-days: 1
+          echo 'Playwright WebKit desktop and iPhone 13 emulation. Camera and microphone are mocked, not physical hardware. No traces or screenshots are uploaded.' >> "$GITHUB_STEP_SUMMARY"
