@@ -99,6 +99,16 @@ assert 'src="./integrations-ui.js"' in html
 assert "./live-media.js" in sw
 assert "SHELL.has(url.href)" in sw
 
+# Hosting/privacy disclosure must match the verified workflow, not assume a live Pages source.
+privacy = (root / "datenschutz.html").read_text(encoding="utf-8")
+assert "Die aktive Hosting- und Veröffentlichungsquelle ist derzeit nicht technisch bestätigt." in privacy
+assert "Der manuelle GitHub-Actions-Workflow" in privacy
+assert "keinen Pages-Upload und keinen Deployment-Schritt" in privacy
+assert "Falls die Website über GitHub Pages bereitgestellt wird" in privacy
+assert "Die statische Website wird über GitHub Pages bereitgestellt." not in privacy
+assert "Der statische Website-Auftritt verbindet sich in diesem Build nicht mit dieser lokalen Datenbank." in privacy
+assert "Der öffentliche GitHub-Pages-Auftritt verbindet sich nicht mit dieser Datenbank." not in privacy
+
 # Safety regression: the manual Pages workflow may stage files but must never publish.
 pages_triggers = pages.split("permissions:", 1)[0]
 pages_events = re.findall(r"(?m)^  ([A-Za-z0-9_-]+):", pages_triggers)
