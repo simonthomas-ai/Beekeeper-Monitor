@@ -1,0 +1,40 @@
+name: Cleanup legacy public Actions artifacts (manual only)
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_delete:
+        description: "Delete only the fixed legacy-name allowlist created before 2026-11-29 UTC"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: legacy-public-artifact-cleanup
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    if: github.ref == 'refs/heads/main' && github.actor == 'simonthomas-ai'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Inventory exact legacy artifacts (default dry run)
+        if: inputs.confirm_delete != true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_API_URL: ${{ github.api_url }}
+        run: python3 scripts/cleanup_legacy_public_artifacts.py --dry-run
+      - name: Delete exact legacy artifacts (explicit confirmation required)
+        if: inputs.confirm_delete == true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_API_URL: ${{ github.api_url }}
+          CONFIRM_LEGACY_ARTIFACT_CLEANUP: DELETE-ALLOWLISTED-LEGACY-ARTIFACTS
+        run: python3 scripts/cleanup_legacy_public_artifacts.py --delete
