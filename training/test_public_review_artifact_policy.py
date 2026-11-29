@@ -165,12 +165,26 @@ class PublicReviewArtifactPolicyTests(unittest.TestCase):
             with self.subTest(artifact=artifact_name):
                 self.assertNotIn(artifact_name, uploaded_names)
 
-    def test_autonomous_control_artifact_excludes_candidate_queue(self):
+    def test_autonomous_control_has_no_public_artifacts_and_scoped_permissions(self):
         content = (WORKFLOWS / "autonomous-control.yml").read_text(encoding="utf-8")
-        self.assertIn("name: Preserve test reports only", content)
-        self.assertIn("name: autonomous-control-results", content)
-        self.assertNotIn("training/inaturalist-review-queue.csv", content)
-        self.assertIn("test-results/", content)
+        self.assertNotIn("actions/upload-artifact@", content)
+        self.assertNotIn("name: autonomous-control-results", content)
+        self.assertNotIn("test-results/", content)
+        self.assertNotIn("playwright-report/", content)
+
+        workflow_permissions = content.split("permissions:\\n", 1)[1].split("concurrency:\\n", 1)[0]
+        self.assertIn("contents: read", workflow_permissions)
+        self.assertNotIn("issues: write", workflow_permissions)
+
+        control = content.split("  control:\\n", 1)[1].split("  record-failed-checks:\\n", 1)[0]
+        self.assertIn("permissions:\\n      contents: read", control)
+        self.assertNotIn("issues: write", control)
+        self.assertIn("if: github.ref == 'refs/heads/main'", control)
+
+        notification = content.split("  record-failed-checks:\\n", 1)[1]
+        self.assertIn("permissions:\\n      issues: write", notification)
+        self.assertIn("needs: control", notification)
+        self.assertIn("github.ref == 'refs/heads/main'", notification)
 
     def test_pages_is_validation_only_and_never_stages_candidate_media(self):
         pages = (WORKFLOWS / "pages.yml").read_text(encoding="utf-8")
