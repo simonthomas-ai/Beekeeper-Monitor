@@ -44,11 +44,11 @@ jobs:
         with:
           repository: simonthomas-ai/BeeKeeper3000
           # Draft-only contract test against the immutable, CI-verified BeeKeeper PR #165 head; do not merge this pin to main.
-          ref: be21c4f64e32be266d81414b94e908e00872faf6
+          ref: 2f6ee4e07b96c724529cfba2ae58b02dc28bce03
           path: beekeeper3000
           persist-credentials: false
       - name: Verify immutable partner revision
-        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "be21c4f64e32be266d81414b94e908e00872faf6"
+        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "2f6ee4e07b96c724529cfba2ae58b02dc28bce03"
       - name: Python vorbereiten
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
