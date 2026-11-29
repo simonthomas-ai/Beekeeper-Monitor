@@ -221,8 +221,19 @@ for workflow in (browser_workflow, webkit_workflow):
     assert "        if: failure()" in workflow
     assert "          retention-days: 1" in workflow
 
-# The scheduled autonomous run keeps its logs/summary, but only a manual
-# dispatch may publish its browser trace artifact.
-autonomous_artifact = autonomous_workflow.split("      - name: Preserve test reports only (manual, public, one day)", 1)[1]
-assert "        if: ${{ always() && github.event_name == 'workflow_dispatch' }}" in autonomous_artifact
-assert "          retention-days: 1" in autonomous_artifact
+# The autonomous workflow must not publish browser traces or screenshots
+# from this public repository. Issue write permission is isolated to a
+# main-only notification job; the controller itself is read-only.
+assert "actions/upload-artifact@" not in autonomous_workflow
+assert "name: autonomous-control-results" not in autonomous_workflow
+assert "test-results/" not in autonomous_workflow
+assert "playwright-report/" not in autonomous_workflow
+autonomous_permissions = autonomous_workflow.split("permissions:", 1)[1].split("concurrency:", 1)[0]
+assert "contents: read" in autonomous_permissions
+assert "issues: write" not in autonomous_permissions
+autonomous_control = autonomous_workflow.split("  control:\n", 1)[1].split("  record-failed-checks:\n", 1)[0]
+assert "permissions:\n      contents: read" in autonomous_control
+assert "issues: write" not in autonomous_control
+autonomous_notification = autonomous_workflow.split("  record-failed-checks:\n", 1)[1]
+assert "permissions:\n      issues: write" in autonomous_notification
+assert "github.ref == 'refs/heads/main'" in autonomous_notification
