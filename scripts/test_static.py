@@ -231,9 +231,9 @@ assert "playwright-report/" not in autonomous_workflow
 autonomous_permissions = autonomous_workflow.split("permissions:", 1)[1].split("concurrency:", 1)[0]
 assert "contents: read" in autonomous_permissions
 assert "issues: write" not in autonomous_permissions
-autonomous_control = autonomous_workflow.split("  control:\\n", 1)[1].split("  record-failed-checks:\\n", 1)[0]
-assert "permissions:\\n      contents: read" in autonomous_control
+autonomous_control = autonomous_workflow.split("  control:\n", 1)[1].split("  record-failed-checks:\n", 1)[0]
+assert "permissions:\n      contents: read" in autonomous_control
 assert "issues: write" not in autonomous_control
-autonomous_notification = autonomous_workflow.split("  record-failed-checks:\\n", 1)[1]
-assert "permissions:\\n      issues: write" in autonomous_notification
+autonomous_notification = autonomous_workflow.split("  record-failed-checks:\n", 1)[1]
+assert "permissions:\n      issues: write" in autonomous_notification
 assert "github.ref == 'refs/heads/main'" in autonomous_notification
