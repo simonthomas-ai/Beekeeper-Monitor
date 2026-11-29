@@ -12,6 +12,7 @@ from scripts.cleanup_legacy_public_artifacts import (
     CleanupError,
     delete_selected,
     list_artifacts,
+    _request,
     select_legacy_artifacts,
 )
 
@@ -65,6 +66,7 @@ class LegacyArtifactCleanupTests(unittest.TestCase):
             artifact(6, "vespaguard-private-pwa", "2026-11-26T10:00:00Z", expired=True),
             artifact(7, "unknown", "2026-11-20T10:00:00Z"),
             {"id": 8, "name": "vespaguard-private-pwa", "created_at": "2026-11-20T10:00:00", "expired": False},
+            artifact(9, ["vespaguard-private-pwa"], "2026-11-20T10:00:00Z"),
         ]
         selected = select_legacy_artifacts(rows)
         self.assertEqual([item["id"] for item in selected], [1, 2, 3])
@@ -123,6 +125,14 @@ class LegacyArtifactCleanupTests(unittest.TestCase):
                 [{"id": 99, "name": "vespaguard-private-pwa"}],
                 opener,
             )
+
+    def test_api_base_must_be_credential_free_https(self):
+        opener = FakeOpener([])
+        for api_base in ("http://api.github.com", "https://user:pass@api.github.com", "https://api.github.com/?token=x"):
+            with self.subTest(api_base=api_base):
+                with self.assertRaises(CleanupError):
+                    _request(api_base, "test-token", "/actions/artifacts", opener=opener)
+        self.assertEqual(opener.requests, [])
 
     def test_cutoff_is_fixed_and_timezone_aware(self):
         self.assertEqual(CUTOFF.isoformat(), "2026-11-29T00:00:00+00:00")
