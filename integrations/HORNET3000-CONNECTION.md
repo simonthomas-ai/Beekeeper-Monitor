@@ -126,6 +126,8 @@ Do not run it with cursor mode disabled in production. Legacy mode exists only a
 - Define and test retention/deletion for source journals, bridge state, Monitor DB, browser storage, backups and external proxy logs.
 - Do not publish exact nest coordinates or station locations in public dashboards by default.
 
+- **GitHub branch governance (verified 29.11.2026):** the GitHub branch API reports `protected=false` for `main` in both Beekeeper-Monitor and BeeKeeper3000; both repository ruleset lists are empty. CI therefore is not currently enforced by branch protection. Before production changes, require pull requests and the relevant successful CI checks, block force-push and branch deletion, and enforce the rules for administrators. The checked-in [branch-protection helper](https://github.com/simonthomas-ai/BeeKeeper3000/blob/main/scripts/Set-VespaGuardBranchProtection.ps1) is dry-run by default; applying it requires a locally authenticated GitHub CLI with admin rights.
+
 ## Verification and acceptance
 
 Automated tests cover source API cursor pagination/restart/retention, bridge retries/checkpointing, strict metadata validation, Monitor storage and PWA/browser behavior. These checks do not replace a live source-producer-to-bridge-to-Monitor test on the actual station.
