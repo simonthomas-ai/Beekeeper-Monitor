@@ -275,4 +275,4 @@ for workflow_path in workflow_files:
 
 drc_workflow = (root / ".github" / "workflows" / "kicad-drc.yml").read_text(encoding="utf-8")
 assert "path: build/kicad/drc-report.txt" in drc_workflow
-assert not re.search(r"(?m)^\\s*path:\\s*build/kicad/\\s*$", drc_workflow)
+assert not re.search(r"(?m)^\s*path:\s*build/kicad/\s*$", drc_workflow)
