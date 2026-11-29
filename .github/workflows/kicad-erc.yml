@@ -55,3 +55,4 @@ jobs:
           name: sensoradapter-kicad-erc
           path: build/kicad/erc-report.txt
           if-no-files-found: warn
+          retention-days: 14
