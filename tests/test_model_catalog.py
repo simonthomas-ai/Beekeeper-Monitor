@@ -63,6 +63,17 @@ class ModelCatalogTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 validate(data)
 
+        for field, value in (
+            ("license_approved", True),
+            ("unreviewed_note", "unexpected extra field"),
+        ):
+            data = valid_catalog()
+            data["models"][0]["license_evidence"][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(
+                ValueError, "requires pinned repository license-file evidence"
+            ):
+                validate(data)
+
     def test_rejects_missing_or_malformed_commit_pin(self):
         for commit in (None, "", "main", "a" * 39, "G" * 40):
             data = valid_catalog()
