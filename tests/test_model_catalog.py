@@ -132,7 +132,7 @@ class ModelCatalogTests(unittest.TestCase):
 
         data = valid_catalog()
         data["models"][0]["weights_url"] = "https://example.invalid/weights.pt"
-        with self.assertRaisesRegex(ValueError, "unknown or missing fields"):
+        with self.assertRaisesRegex(ValueError, "Model candidate has unknown fields"):
             validate(data)
 
     def test_rejects_non_object_rows_and_unknown_tasks(self):
