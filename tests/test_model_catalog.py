@@ -124,6 +124,17 @@ class ModelCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unsupported model catalog schema"):
             validate(old_schema)
 
+    def test_rejects_unknown_top_level_and_candidate_fields(self):
+        data = valid_catalog()
+        data["active_model"] = "unreviewed-model"
+        with self.assertRaisesRegex(ValueError, "unknown or missing top-level fields"):
+            validate(data)
+
+        data = valid_catalog()
+        data["models"][0]["weights_url"] = "https://example.invalid/weights.pt"
+        with self.assertRaisesRegex(ValueError, "unknown or missing fields"):
+            validate(data)
+
     def test_rejects_non_object_rows_and_unknown_tasks(self):
         data = valid_catalog()
         data["models"][0] = []
