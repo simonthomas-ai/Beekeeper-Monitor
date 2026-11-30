@@ -104,7 +104,7 @@ privacy = (root / "datenschutz.html").read_text(encoding="utf-8")
 assert "Die öffentliche URL" in privacy
 assert "30.11.2026 um 15:53 UTC" in privacy
 assert "GitHub Actions Run #44923717137 (Attempt 2)" in privacy
-assert "vergleicht den ausgelieferten Inhalt nicht mit" in privacy
+assert "verglich den ausgelieferten Inhalt nicht mit" in privacy
 assert "has_pages=true" in privacy
 assert "Die konkrete Pages-Quelle muss ein Administrator" in privacy
 assert "Der manuelle GitHub-Actions-Workflow" in privacy
