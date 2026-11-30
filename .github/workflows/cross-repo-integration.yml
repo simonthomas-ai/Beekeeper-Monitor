@@ -43,12 +43,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: simonthomas-ai/BeeKeeper3000
-          # Immutable partner revision; updated only after partner-main CI passed.
-          ref: 04dd0e531acc3bd63d6fa0b2ea193ad997bae8cf
+          # Immutable BeeKeeper main revision; PR #179 is merged and its post-merge CI passed.
+          ref: 255cf16551692fc2052b6235d4a654e262eefdc3
           path: beekeeper3000
           persist-credentials: false
       - name: Verify immutable partner revision
-        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "04dd0e531acc3bd63d6fa0b2ea193ad997bae8cf"
+        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "255cf16551692fc2052b6235d4a654e262eefdc3"
       - name: Python vorbereiten
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:

@@ -70,6 +70,9 @@ const event = {
   station_id: 'integration-test-station',
   species: 'vespa_velutina',
   confidence: 0.91,
+  origin: 'camera',
+  origin_explicit: true,
+  prey_detected: true,
   status: 'unverified',
   image_path: '/must/not/be/transmitted.jpg',
   latitude: 51.2,
@@ -212,6 +215,9 @@ class FullSourceBridgeMonitorEndToEndTests(unittest.TestCase):
                 "Vespa velutina", 0.87, prey_detected=(index % 2 == 0)
             ),
         )
+        # The synthetic test models a current producer that explicitly supplies
+        # its source. The API adds origin_explicit only after receiving this field.
+        event["origin"] = "camera"
         self.assertTrue(self.camera_outbox.enqueue(event))
         self.assertEqual(self.camera_outbox.count(), 1)
         self.assertEqual(self.camera_runtime.drain_outbox(), 1)
