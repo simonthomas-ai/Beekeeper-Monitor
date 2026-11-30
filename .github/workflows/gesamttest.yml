@@ -272,7 +272,7 @@ jobs:
           const event = toMonitorEvent({
             id: 'cross-repo-velutina-1', observed_at: timestamp,
             station_id: 'Yard Cam / North', species: 'Vespa velutina',
-            confidence: 1, status: 'expert_confirmed',
+            confidence: 1, origin: 'camera', origin_explicit: true, prey_detected: true, status: 'expert_confirmed',
             image_path: '/private/secret.jpg', lat: 51.2, lon: 6.8
           });
           if (!event) throw new Error('Bridge rejected source event');
@@ -287,12 +287,12 @@ jobs:
             throw new Error('Bridge event did not reach unverified alert rule');
           if (JSON.stringify(event).includes('secret.jpg') || 'lat' in event.payload || 'lon' in event.payload)
             throw new Error('Bridge leaked media or GPS metadata');
-          const other = toMonitorEvent({id:'cross-repo-crabro-1',observed_at:timestamp,station_id:'Yard Cam / North',species:'Vespa crabro',confidence:1});
+          const other = toMonitorEvent({id:'cross-repo-crabro-1',observed_at:timestamp,station_id:'Yard Cam / North',species:'Vespa crabro',confidence:1,origin:'camera',origin_explicit:true,prey_detected:true});
           const otherRow = {event_id:'a'.repeat(64),received_at:timestamp,event:other};
           if (rules.selectAlerts([otherRow],{enabled:true},new Set(),Date.now()).alerts.length)
             throw new Error('Native hornet must not trigger velutina warning');
           const manual = toMonitorEvent({
-            id: 'cross-repo-manual-1', origin: 'manual_observation',
+            id: 'cross-repo-manual-1', origin: 'manual_observation', origin_explicit: true,
             observed_at: timestamp, station_id: 'mobile-station-01',
             species: 'Vespa velutina', confidence: 0.55, prey_detected: false
           });
@@ -310,7 +310,15 @@ jobs:
           if (rules.selectAlerts([manualRow], {enabled:true, thresholdPercent:50}, new Set(), Date.now()).alerts.length) {
             throw new Error('Manual observer report incorrectly triggered a hornet alert');
           }
-          console.log('PASS: camera candidates and manual PWA observations retain separate event types');
+          const localMedia = toMonitorEvent({
+            id: 'local-media-review-1', origin: 'local_media_unverified',
+            observed_at: timestamp, station_id: 'review-station-01',
+            species: 'Vespa velutina', confidence: 0.55, prey_detected: false
+          });
+          if (localMedia !== null) {
+            throw new Error('Local-media review candidate was accepted as a source event');
+          }
+          console.log('PASS: camera, manual and local-media candidate origins remain separate end to end');
           NODE
       - name: Ergebnis im gemeinsamen Bericht
         if: always()
