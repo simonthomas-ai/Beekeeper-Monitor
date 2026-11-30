@@ -1,8 +1,8 @@
 # Automatische Veröffentlichung und Betriebsprüfungen
 
-## Aktueller Veröffentlichungsstatus – 27.11.2026
+## Aktueller Veröffentlichungsstatus – 30.11.2026
 
-Die Repository-API meldet für das öffentliche Repository `simonthomas-ai/Beekeeper-Monitor` weiterhin `has_pages=true`. Der Inhalt und die Erreichbarkeit einer eventuell bereits veröffentlichten Pages-Seite wurden in dieser Prüfung nicht verifiziert. Deshalb darf weder von einer aktiven noch von einer abgeschalteten Alt-Veröffentlichung ausgegangen werden.
+Die Repository-API meldet für das öffentliche Repository `simonthomas-ai/Beekeeper-Monitor` weiterhin `has_pages=true`. Am 30.11.2026 wurde zusätzlich bestätigt: Der Branch `gh-pages` existiert nicht (GitHub API 404), die Pages-Einstellungsquelle und eine mögliche Custom Domain sind über die verfügbare Schnittstelle jedoch nicht abrufbar. Ein Abruf der früheren Pages-URL ließ sich in dieser Prüfung ebenfalls nicht verifizieren. Deshalb darf weder von einer aktiven noch von einer abgeschalteten Alt-Veröffentlichung ausgegangen werden. Es wurde kein Deployment ausgelöst.
 
 Der Workflow `.github/workflows/pages.yml` ist jetzt ausschließlich manuell auslösbar und führt nur noch lokale Prüfungen sowie das Staging nach `_site` aus. Er enthält keine Pages-Konfigurations-, Upload- oder Deploy-Aktion. Er kann somit aus diesem Repository heraus keine neue Pages-Veröffentlichung anlegen oder aktualisieren.
 
