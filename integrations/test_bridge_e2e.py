@@ -72,6 +72,7 @@ const event = {
   confidence: 0.91,
   origin: 'camera',
   origin_explicit: true,
+  prey_detected: true,
   status: 'unverified',
   image_path: '/must/not/be/transmitted.jpg',
   latitude: 51.2,
