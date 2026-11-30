@@ -231,12 +231,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: simonthomas-ai/BeeKeeper3000
-          # Draft-only contract test against the immutable BeeKeeper PR #165 head; main keeps the reviewed partner-main pin.
-          ref: b2d27d4aca6aeeb3ebf0240635b0e42ba40ede83
+          # Draft-only contract test against the immutable BeeKeeper PR #179 head; main keeps the reviewed partner-main pin.
+          ref: 44ffc0b024631347a8ab3164a2208e7c277e836f
           path: beekeeper3000
           persist-credentials: false
       - name: Verify pinned BeeKeeper3000 revision
-        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "b2d27d4aca6aeeb3ebf0240635b0e42ba40ede83"
+        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "44ffc0b024631347a8ab3164a2208e7c277e836f"
       - name: Beekeeper-Monitor fuer repo-uebergreifenden Vertrag auschecken
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -341,11 +341,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: simonthomas-ai/BeeKeeper3000
-          ref: b2d27d4aca6aeeb3ebf0240635b0e42ba40ede83
+          ref: 44ffc0b024631347a8ab3164a2208e7c277e836f
           path: beekeeper3000
           persist-credentials: false
       - name: Verify pinned BeeKeeper3000 revision
-        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "b2d27d4aca6aeeb3ebf0240635b0e42ba40ede83"
+        run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "44ffc0b024631347a8ab3164a2208e7c277e836f"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
