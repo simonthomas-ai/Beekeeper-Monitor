@@ -108,6 +108,17 @@ class ModelReadinessTests(unittest.TestCase):
             deployment,
         )
 
+        health = (root / ".github" / "workflows" / "site-health.yml").read_text(encoding="utf-8")
+        self.assertIn("for page in datenschutz.html impressum.html", health)
+        self.assertIn("TATSÄCHLICHE NATÜRLICHE ODER JURISTISCHE PERSON", health)
+        self.assertIn("MUSTER[[:space:]]*/[[:space:]]*PLATZHALTER", health)
+        self.assertIn("Angaben (sind derzeit|noch) unvollständig", health)
+        self.assertIn("::error::Public legal pages contain unresolved placeholders", health)
+        self.assertIn("workflow_dispatch:", health)
+        self.assertIn("permissions:\\n  contents: read", health)
+        self.assertNotIn("actions/upload-artifact", health)
+        self.assertNotIn("deploy-pages", health)
+
 
 if __name__ == "__main__":
     unittest.main()
