@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from integrations.storage_paths import reject_link_components, validate_private_directory, validate_sqlite_storage
+from integrations.storage_paths import reject_link_components, validate_sqlite_storage
 
 _REQUIRED_COLUMNS = {
     "event_id", "kind", "device_id", "event_timestamp", "received_at", "event_json"
@@ -119,7 +119,11 @@ def _check_private_directory(directory: Path) -> None:
         return
     if os.name != "posix":
         raise PermissionError("unsupported platform; refusing to create an unverified backup")
-    validate_private_directory(directory)
+    info = directory.stat()
+    if info.st_uid != os.getuid():
+        raise PermissionError("backup directory must be owned by the current service account")
+    if stat.S_IMODE(info.st_mode) & 0o077:
+        raise PermissionError("backup directory must be private (POSIX mode 0700)")
 
 
 def verify_database(path: str | os.PathLike) -> dict:

@@ -44,35 +44,6 @@ def reject_link_components(path: str | os.PathLike) -> Path:
     return absolute
 
 
-def validate_private_directory(path: str | os.PathLike) -> Path:
-    """Require a private owned leaf and non-writable ancestors on POSIX."""
-    directory = reject_link_components(path)
-    if os.name != "posix":
-        # Windows ACLs are not interpreted here; the station preflight remains
-        # fail-closed until an operator verifies the actual NTFS ACLs.
-        return directory
-    for index, component in enumerate((directory, *directory.parents)):
-        try:
-            details = component.lstat()
-        except OSError as exc:
-            raise UnsafeSQLitePath("SQLite storage directory ancestry could not be inspected") from exc
-        if not stat.S_ISDIR(details.st_mode):
-            raise UnsafeSQLitePath("SQLite storage ancestry must contain only real directories")
-        mode = stat.S_IMODE(details.st_mode)
-        if index == 0:
-            if details.st_uid != os.getuid():
-                raise PermissionError("SQLite directory must be owned by the service account")
-            if mode & 0o077:
-                raise PermissionError(
-                    "SQLite directory must be private (mode 0700); choose a dedicated data directory"
-                )
-        elif mode & 0o022 and not (mode & stat.S_ISVTX):
-            raise PermissionError(
-                "SQLite ancestor directories must not be group/world writable unless sticky"
-            )
-    return directory
-
-
 def validate_sqlite_storage(
     path: str | os.PathLike,
     *,
