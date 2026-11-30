@@ -68,21 +68,22 @@ jobs:
           DISCOVERY_RESULT: ${{ steps.discovery.outcome }}
         run: |
           python3 scripts/autonomous_control_report.py
-      - name: Fail on incomplete checks
+      # An absent/unapproved real dataset is an AI release blocker, not a software-CI failure.
+      # Keep the readiness outcome visible in the report; do not turn an expected data gap
+      # into a recurring software-failure issue.
+      - name: Fail on incomplete software checks
         if: always()
         env:
           STATIC_RESULT: ${{ steps.static.outcome }}
           BROWSER_RESULT: ${{ steps.browser.outcome }}
-          READINESS_RESULT: ${{ steps.readiness.outcome }}
           DISCOVERY_RESULT: ${{ steps.discovery.outcome }}
         run: |
           test "$STATIC_RESULT" = success
           test "$BROWSER_RESULT" = success
-          test "$READINESS_RESULT" = success
           test "$DISCOVERY_RESULT" = success
 
   record-failed-checks:
-    name: Record failed checks as a GitHub issue
+    name: Record failed software checks as a GitHub issue
     needs: control
     if: >-
       always() &&
@@ -90,13 +91,12 @@ jobs:
       (needs.control.result != 'success' ||
        needs.control.outputs.static_result != 'success' ||
        needs.control.outputs.browser_result != 'success' ||
-       needs.control.outputs.readiness_result != 'success' ||
        needs.control.outputs.discovery_result != 'success')
     runs-on: ubuntu-latest
     permissions:
       issues: write
     steps:
-      - name: Record failed checks as a GitHub issue
+      - name: Record failed software checks as a GitHub issue
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           CONTROL_JOB_RESULT: ${{ needs.control.result }}
@@ -106,25 +106,28 @@ jobs:
           DISCOVERY_RESULT: ${{ needs.control.outputs.discovery_result }}
         with:
           script: |
-            const title = '[Autarke Kontrolle] Fehlgeschlagene Projektprüfung';
+            const title = '[Autarke Kontrolle] Fehlgeschlagene Softwareprüfung';
             const results = {
               'Control job': process.env.CONTROL_JOB_RESULT,
               'Static app': process.env.STATIC_RESULT,
               'Browser tests': process.env.BROWSER_RESULT,
-              'Training readiness script': process.env.READINESS_RESULT,
               'Photo discovery': process.env.DISCOVERY_RESULT
             };
             const failed = Object.entries(results).filter(([, result]) => result !== 'success');
+            const readiness = process.env.READINESS_RESULT || 'unknown';
             const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const body = [
-              'Automatisch durch die wöchentliche Projektsteuerung erfasst.',
+              'Automatisch durch die Projektsteuerung erfasst.',
               '',
               ...Object.entries(results).map(([name, status]) => `- ${name}: **${status}**`),
               '',
+              `AI data readiness (separate release gate): **${readiness}**`,
+              'Ein erfolgreiches Inventar ist keine Modell-, Genauigkeits- oder Feldfreigabe. Ein fehlendes Dataset wird separat im Model-Readiness-Bericht verfolgt.',
+              '',
               `Protokolle und Artefakte: ${runUrl}`,
               '',
-              'Bitte Ursache prüfen. Keine automatische Codeänderung oder Lizenzfreigabe.'
-            ].join('\n');
+              'Bitte Ursache der fehlgeschlagenen Softwareprüfung prüfen. Keine automatische Codeänderung oder Lizenzfreigabe.'
+            ].join('\\n');
             const { data: issues } = await github.rest.issues.listForRepo({
               ...context.repo, state: 'open', per_page: 100
             });
@@ -132,7 +135,7 @@ jobs:
             if (existing) {
               await github.rest.issues.createComment({
                 ...context.repo, issue_number: existing.number,
-                body: `Erneuter Fehler: ${runUrl}\n\n${failed.map(([name, status]) => `- ${name}: ${status}`).join('\n')}`
+                body: `Erneuter Softwareprüfungsfehler: ${runUrl}\\n\\n${failed.map(([name, status]) => `- ${name}: ${status}`).join('\\n')}\\n\\nAI data readiness (separate release gate): ${readiness}`
               });
             } else {
               await github.rest.issues.create({...context.repo, title, body});
