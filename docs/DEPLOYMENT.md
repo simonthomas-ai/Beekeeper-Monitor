@@ -2,11 +2,11 @@
 
 ## Aktueller Veröffentlichungsstatus – 30.11.2026
 
-Die Repository-API meldet für das öffentliche Repository `simonthomas-ai/Beekeeper-Monitor` weiterhin `has_pages=true`. Am 30.11.2026 wurde zusätzlich bestätigt: Der Branch `gh-pages` existiert nicht (GitHub API 404), die Pages-Einstellungsquelle und eine mögliche Custom Domain sind über die verfügbare Schnittstelle jedoch nicht abrufbar. Ein Abruf der früheren Pages-URL ließ sich in dieser Prüfung ebenfalls nicht verifizieren. Deshalb darf weder von einer aktiven noch von einer abgeschalteten Alt-Veröffentlichung ausgegangen werden. Es wurde kein Deployment ausgelöst.
+Die Repository-API meldet für das öffentliche Repository `simonthomas-ai/Beekeeper-Monitor` weiterhin `has_pages=true`; ein `gh-pages`-Branch existiert nicht. Ein erneuter read-only-Healthcheck am 30.11.2026 um 15:53 UTC ([Run #44923717137, Attempt 2](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/44923717137)) bestätigte jedoch, dass `https://simonthomas-ai.github.io/Beekeeper-Monitor/` erreichbar war und der Seitenmarker sowie die abgefragten statischen Assets erfolgreich geladen wurden. Damit ist eine öffentliche Pages-Auslieferung aktuell nachgewiesen. Die konkrete Pages-Quelle, Custom Domain und ausgelieferte Revision bleiben unbekannt; der Healthcheck vergleicht den Live-Inhalt nicht mit `main`. In dieser Prüfung wurde kein Deployment ausgelöst.
 
 Der Workflow `.github/workflows/pages.yml` ist jetzt ausschließlich manuell auslösbar und führt nur noch lokale Prüfungen sowie das Staging nach `_site` aus. Er enthält keine Pages-Konfigurations-, Upload- oder Deploy-Aktion. Er kann somit aus diesem Repository heraus keine neue Pages-Veröffentlichung anlegen oder aktualisieren.
 
-**Wichtig:** Das Entfernen des Deploy-Pfads schaltet eine bereits veröffentlichte GitHub-Pages-Seite nicht automatisch ab. Bis zur administrativen Prüfung und ausdrücklichen Freigabe muss Pages unter **Settings → Pages** deaktiviert/unpublished bleiben. Betreiberidentität, Anschrift, Kontakt, Impressum und Datenschutz sind vor jeder späteren Veröffentlichung real und rechtlich zu prüfen; keine Platzhalter erfinden.
+**Wichtig:** Die öffentliche Pages-URL ist derzeit erreichbar. Das Entfernen des Deploy-Pfads schaltet eine bereits veröffentlichte Seite nicht ab. Wenn keine öffentliche Website beabsichtigt ist, muss ein Repository-Administrator die bestehende Veröffentlichung unter **Settings → Pages** deaktivieren/unpublishen und anschließend die Nichterreichbarkeit erneut prüfen. Bis dahin ist die Website als öffentlich erreichbar zu behandeln. Die aktuellen Main-Dateien `impressum.html` und `datenschutz.html` enthalten noch Betreiber-/Kontakt-/Rechtsgrundlagen-Platzhalter; deshalb keine Feld- oder Nutzerdaten auf der öffentlichen Seite verwenden.
 
 ## Automatische Abläufe
 
@@ -18,7 +18,7 @@ Der Workflow `.github/workflows/pages.yml` ist jetzt ausschließlich manuell aus
 - Der lokale Prüfjob staged ausschließlich die freigegebenen statischen App-Dateien und `review/index.html` in `_site`; er lädt dieses Verzeichnis nicht hoch. Kandidatengalerien, Originalbilder, Bildmanifeste und Review-Identitäten werden nicht gestagt.
 - Die lokalen Rechte-/SHA-256-Audits und ihre synthetischen Unit-Tests bleiben für eine spätere geschützte manuelle Prüfung verfügbar; sie sind keine öffentliche Veröffentlichung und keine Trainingsfreigabe.
 - `.github/workflows/browser.yml` prüft die Integration mit Chromium.
-- `.github/workflows/site-health.yml` ist nur manuell auslösbar; ein täglicher Online-Check ist deaktiviert. Bei manuellem Start prüft es die öffentliche Adresse und statische Assets.
+- `.github/workflows/site-health.yml` ist nur manuell auslösbar. Der read-only-Lauf #44923717137 (Attempt 2, 30.11.2026 15:53 UTC) war erfolgreich und bestätigte die Erreichbarkeit der öffentlichen Adresse sowie aller im Workflow abgefragten Assets; er prüft nicht die ausgelieferte Revision.
 - `.github/workflows/sources.yml` prüft wöchentlich den Katalog der Forschungsquellen.
 - `.github/workflows/training-data.yml` schlägt absichtlich fehl, solange echte beschriftete Trainingsbilder fehlen.
 
@@ -53,17 +53,17 @@ Für eine spätere interne Prüfung müssen konkrete Originalmedien nach individ
 
 ## Administrative Pages-Einstellung
 
-Die Repository-API meldet `has_pages=true`. Die Einstellung ist unabhängig vom Workflow. Wenn keine öffentliche Website beabsichtigt ist, muss ein Repository-Administrator unter **Settings → Pages** die Veröffentlichung deaktivieren/unpublishen und anschließend den Status erneut über die Repository-/Pages-Einstellungen prüfen. Die verbundene GitHub-Automation kann diese administrative Einstellung nicht ändern.
+Die Repository-API meldet `has_pages=true`; zusätzlich war die öffentliche URL im read-only-Healthcheck vom 30.11.2026 erreichbar. Die Pages-Einstellung ist unabhängig vom Workflow. Wenn keine öffentliche Website beabsichtigt ist, muss ein Repository-Administrator unter **Settings → Pages** die bestehende Veröffentlichung deaktivieren/unpublishen und anschließend URL und Assets erneut prüfen. Die verbundene GitHub-Automation kann diese administrative Einstellung nicht ändern.
 
 ## Öffentliche Review-Daten
 
-Die früheren Originalbild- und Kandidatenlisten-Artefakte sind keine Trainingsfreigabe. Neue CC0-Läufe veröffentlichen keine solchen Artefakte. Das lokale Staging enthält nur eine Review-Statusseite; eine öffentliche Veröffentlichung dieser Seite ist in diesem Audit nicht bestätigt. Kandidatengalerien bleiben bis zur unabhängigen Rechte- und Fachprüfung unveröffentlicht. Die sechs früher eingecheckten Kandidatengalerien sind aus dem aktuellen Quellbaum entfernt; ältere öffentliche Commits enthalten sie weiterhin. Eine History-Umschreibung erfordert eine gesonderte Eigentümerentscheidung (Issue #310).
+Die früheren Originalbild- und Kandidatenlisten-Artefakte sind keine Trainingsfreigabe. Am 30.11.2026 wurden mindestens acht Nicht-PWA-Review-/CC0-Artefakte und sechs PWA-Artefakte einzeln als noch nicht abgelaufen bestätigt (Details und IDs: [Issue #312](https://github.com/simonthomas-ai/Beekeeper-Monitor/issues/312) und [Issue #318](https://github.com/simonthomas-ai/Beekeeper-Monitor/issues/318)). Zwei `original-velutina-images`-Artefakte enthalten laut historischen Logs jeweils 94 unveränderte CC0-Originalbilder plus Manifest; `training_approvals=0`, daher keine Trainingsfreigabe. Die aktuellen Workflows laden keine Review-Artefakte mehr hoch, löschen aber keine historischen Artefakte. Die öffentliche Pages-URL ist erreichbar; da die ausgelieferte Revision unbekannt ist, kann der Live-Inhalt von der aktuellen, galeriefreien Main-Version abweichen. Die historische Git-History bleibt gesondert in Issue #310.
 
 ## Öffentliche Adresse und Alt-Veröffentlichung
 
 Vorgesehene URL: https://simonthomas-ai.github.io/Beekeeper-Monitor/
 
-Die Erreichbarkeit und der Inhalt einer bestehenden Pages-Veröffentlichung wurden nicht verifiziert. Ein deaktivierter Workflow oder ein fehlender neuer Deploy-Lauf beweist nicht, dass eine ältere Veröffentlichung offline ist. Vor einer späteren Freigabe müssen Pages-Status, tatsächliche Betreiberangaben, Impressum, Datenschutz, Artefakte und öffentliche Inhalte administrativ geprüft werden.
+Die öffentliche Pages-URL war am 30.11.2026 um 15:53 UTC erreichbar. Der Healthcheck bestätigt nur HTTP-Erreichbarkeit und die abgefragten Assets, nicht die genaue ausgelieferte Revision oder deren Übereinstimmung mit `main`. Ein deaktivierter Workflow oder fehlender neuer Deploy-Lauf beweist nicht, dass eine ältere Veröffentlichung offline ist. Vor einer späteren Freigabe müssen Pages-Quelle, tatsächliche Betreiberangaben, Impressum, Datenschutz, historische Artefakte und der Live-Inhalt administrativ geprüft werden.
 
 ## Funktionsgrenzen
 Diese Veröffentlichung ist eine **PWA zur manuellen Beobachtung**, keine fertig trainierte oder feldvalidierte KI. Automatische Modellausführung ist in diesem Build deaktiviert: Es fehlen lokal verfügbare, freigegebene Gewichte und unabhängige Validierung. Die frühere experimentelle Hornet3000-Laufzeit wird nicht geladen oder veröffentlicht. Zeitgesteuerte GitHub Actions laufen nach bestem Bemühen und ersetzen keinen dauerhaft laufenden Rechner. Kamera, Standortzugriff, Offline-Neustart und Sicherungsimport müssen auf echten iPhones geprüft werden. Automatische SMS, Server-Push, Triangulation, Unterstützung aller 24 EU-Sprachen und eine validierte Erkennungsgenauigkeit von 99 % sind noch nicht implementiert.
