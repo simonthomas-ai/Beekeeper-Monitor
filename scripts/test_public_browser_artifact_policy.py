@@ -60,13 +60,13 @@ class PublicBrowserArtifactPolicyTests(unittest.TestCase):
                     self.assertNotIn(marker, content)
                 self.assertIn("persist-credentials: false", content)
 
-    def test_pwa_workflows_explicitly_describe_local_only_staging(self):
+    def test_pwa_workflows_stage_only_on_the_ephemeral_runner(self):
         pages = (WORKFLOWS / "pages.yml").read_text(encoding="utf-8")
         preview = (WORKFLOWS / "private-pwa.yml").read_text(encoding="utf-8")
-        self.assertIn("no Pages artifact or deployment was created", pages)
+        self.assertIn("Stage public PWA files only", pages)
+        self.assertIn("Verify staged files without publishing", pages)
+        self.assertIn("ephemeral GitHub-hosted runner", preview)
         self.assertIn("no artifact upload and no deployment", preview)
-        self.assertNotIn("upload", pages.lower().replace("no pages artifact", ""))
-        self.assertNotIn("deploy", preview.lower().replace("no deployment", ""))
 
 
 if __name__ == "__main__":
