@@ -1,3 +1,50 @@
+# VespaGuard – Live-Audit 30.11.2026, 14:41 CET
+
+## Verifizierte Hauptzweige und CI
+
+- **Beekeeper-Monitor main:** `2f5ce7b52c08339c362545a4843676cdce359a25`. Push-Gesamttest [#46423127012](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46423127012) und CodeQL [#46423127023](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46423127023) abgeschlossen und erfolgreich. Der Gesamttest hatte 3/3 Jobs erfolgreich; die Bridge-Integration und der Field-Dataset-Export waren erfolgreich.
+- **BeeKeeper3000 main:** `d2ce1e6c7104cf4b2cca42a898d24ad4602f7fc2`. Quality Gates [#46415744030](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46415744030) 4/4 Jobs und CodeQL [#46415744089](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46415744089) erfolgreich.
+- BeeKeeper-Main enthält seit dem Runtime-Commit `255cf16551692fc2052b6235d4a654e262eefdc3` nur die nachfolgende Feldtest-Dokumentationsänderung `d2ce1e6`; die Monitor-Integration pinnt exakt den Runtime-Commit `255cf165`.
+- Die letzte direkt geprüfte repo-übergreifende E2E-Prüfung [#46366149252](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46366149252) hat den Partner-Pin `255cf165` ausgecheckt. Der Log bestätigt `test_205_synthetic_outbox_events_cross_source_api_bridge_and_monitor ... ok` und 37 Bridge-Tests. Der Lauf verarbeitet ausschließlich synthetische Metadaten; keine Kamera-Frames und keine KI-Inferenz.
+
+## Software-CI ist nicht Feld- oder KI-Freigabe
+
+Der aktuelle Monitor-Gesamttest [#46423127012](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46423127012) meldet im Release-Report:
+- Software-Gates (statische Prüfung, Warnregeln, Browser, WebKit, iPhone-WebKit-Emulation, Import und lokaler PWA-Vertrag): `success`.
+- `MODEL_STATUS=failure`, `TRAINING_STATUS=failure`, `ANNOTATIONS_STATUS=failure`.
+
+Die Software-CI bleibt absichtlich erfolgreich, weil sie Softwarequalität prüft und die getrennten Modell-/Trainingssperren sichtbar ausweist. Der Feldfreigabestatus bleibt **GESPERRT**. `datasets/beekeeper/` und `training/reviewed-annotations.json` fehlen; es gibt keine freigegebenen Gewichte, keinen unabhängigen Holdout und keinen Nachweis von 99 % Erkennungsqualität.
+
+## Offene Sicherheits-PRs in BeeKeeper3000
+
+Alle folgenden PRs sind Draft und nicht gemergt. Die genannten CI-Ergebnisse beziehen sich auf den jeweiligen exakten PR-Head:
+
+- [PR #181](https://github.com/simonthomas-ai/BeeKeeper3000/pull/181), Head `4bbf0785afeea03854311f6d4051ba52013bf5c4`: Source-Journal-Pfadprüfung gegen `..`-Traversal, Symlinks/Junctions, Hardlinks und Sonderdateien. Network [#46414340700](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46414340700), Quality Gates [#46414340746](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46414340746) und CodeQL [#46414340816](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46414340816) erfolgreich.
+- [PR #182](https://github.com/simonthomas-ai/BeeKeeper3000/pull/182), Head `0594ea68657bdccb26650cb576e304b63b0dec8e`: Kamera-Outbox lehnt `..` vor `abspath()`, Hardlinks und Sonderdateien ab; zusätzliche Sidecar-Prüfungen. Network [#46414346590](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46414346590), Quality Gates [#46414346557](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46414346557), CodeQL [#46414346477](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46414346477) und Supply Chain [#46414346514](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46414346514) erfolgreich.
+- [PR #184](https://github.com/simonthomas-ai/BeeKeeper3000/pull/184), Head `a52f2ab374b96e437a695c5b961ec932f34968a4`: gemeinsamer SQLite-Backup-Pfadschutz in `network/backup_paths.py`, einschließlich Quell-/Zielpfaden und Sidecars. Network [#46422392264](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46422392264), Quality Gates [#46422392192](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46422392192), CodeQL [#46422392252](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46422392252) und Supply Chain [#46422392133](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46422392133) erfolgreich.
+
+Die drei PRs dokumentieren ausdrücklich, dass die Prüfungen keine vollständige race-freie `openat/O_NOFOLLOW`-Garantie gegen gleichzeitig schreibende lokale Prozesse bieten. Merge bleibt bis zur Prüfung der realen Stationspfade, POSIX-Verzeichnisrechte und Windows-NTFS-ACLs zurückgestellt. Keine Produktionsdatenbank wurde geöffnet oder verändert.
+
+[PR #165](https://github.com/simonthomas-ai/BeeKeeper3000/pull/165) bleibt Draft, Head `19516f0734c8708ee0c7a69a99f531222775e958`, 22 Commits voraus / 1 zurück, `mergeable=false`. Fünf CI-Gruppen auf diesem Head sind erfolgreich ([Network #46357060383](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46357060383), [Quality #46357060395](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46357060395), [CodeQL #46357060424](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46357060424), [Supply Chain #46357060399](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46357060399), [Windows #46357060351](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46357060351)). Die Ergebnisse ersetzen keine Synchronisierung gegen den aktuellen Main und keine Stationssicherung/Altclientprüfung.
+
+## Deployment, Datenschutz und Rechte
+
+- Beide Repositories sind öffentlich. Monitor meldet `has_pages=true`, BeeKeeper `has_pages=false`; beide Root-Lizenzdateien fehlen (`license=null`). Beide Main-Branches sind laut Branch-API ungeschützt (`protected=false`).
+- Monitor `.github/workflows/pages.yml` ist Verify-/Local-Staging-only; `private-pwa.yml` lädt kein Vorschauartefakt hoch. Die tatsächliche Pages-Quelle bleibt administrativ ungeklärt; eine ältere branchbasierte Veröffentlichung kann nicht allein aus dem Workflow ausgeschlossen werden. Kein Deployment ausgelöst.
+- Die beiden neuesten Main-Läufe vom 30.11.2026 erzeugten keine Actions-Artefakte ([Monitor #46423127012](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46423127012), [BeeKeeper #46415744030](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46415744030)). Das ist keine Aussage über die vollständige historische Artefaktliste.
+- Browser-IndexedDB und lokale SQLite-Daten sind nicht zusätzlich anwendungsseitig verschlüsselt. JSON-Exporte können Fotos, Freitext und GPS enthalten. Impressum und Datenschutzhinweise enthalten weiterhin Betreiber-/Kontaktplatzhalter.
+- Der gepinnte Modell-/Datensatz-Audit in [MODEL-DATASET-LICENSE-AUDIT-2026-11-27.md](MODEL-DATASET-LICENSE-AUDIT-2026-11-27.md) dokumentiert sechs Monitor-Kandidaten und einen zusätzlichen BeeKeeper-Kandidaten. Repository-Lizenzen sind kein Nachweis der Rechte an Gewichten, Bildern oder Annotationen; per-Bild-Provenienz und Weitergaberechte sind nicht vollständig nachgewiesen. Alle Kandidaten bleiben gesperrt.
+
+## Feldtest- und Integrationsgrenze
+
+BeeKeeper Main verlangt bei neuen Kamera-Outbox-Ereignissen ausdrücklich `origin: camera`; fehlendes `origin` wird an der Source API als `legacy_unverified` gespeichert und von der Bridge quarantänisiert. `origin_explicit` ist nur ein serverseitiger Präsenzmarker, keine kryptografische Kamera-Attestierung. Ein realer automatischer Kamera-/Modell-Producer und eine physische Stations-Dauerabnahme sind weiterhin nicht nachgewiesen ([Issue #172](https://github.com/simonthomas-ai/BeeKeeper3000/issues/172)).
+
+Nächster sicherer Schritt: geordnete Stationsabschaltung und konsistente Sicherung einschließlich SQLite-WAL-/Checkpoint-Prüfung; ausschließlich eine Kopie read-only mit `camera.audit_outbox_origins` prüfen. Danach Altclient-Kompatibilität bewerten und erst dann über die Draft-Sicherheits-PRs bzw. Herkunftsmigration entscheiden.
+
+**Keine privaten Stationsdaten, Fotos, Audio, GPS, Secrets, Modelle oder Trainingsbilder übertragen. Kein Produktionsdatensatz migriert. Keine Modellinferenz und kein öffentliches Deployment.**
+
+---
+
 ## Live-Audit-Snapshot – 29.11.2026, 23:43 CET
 
 ### Verifizierter Stand der Hauptzweige
