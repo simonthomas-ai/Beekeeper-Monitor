@@ -92,5 +92,22 @@ class ModelReadinessTests(unittest.TestCase):
         self.assertIn("Keine Bilder heruntergeladen oder freigegeben", output.getvalue())
 
 
+    def test_deployment_docs_reflect_public_site_healthcheck(self):
+        root = Path(__file__).resolve().parents[1]
+        readme = (root / "README.md").read_text(encoding="utf-8")
+        deployment = (root / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")
+
+        self.assertIn("44923717137", readme)
+        self.assertIn("15:53 UTC", readme)
+        self.assertIn("44923717137", deployment)
+        self.assertIn("öffentlich", deployment)
+        self.assertIn("erreichbar", deployment)
+        self.assertNotIn("nicht erreichbar/verifizierbar gewesen", readme)
+        self.assertNotIn(
+            "Die Erreichbarkeit und der Inhalt einer bestehenden Pages-Veröffentlichung wurden nicht verifiziert.",
+            deployment,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
