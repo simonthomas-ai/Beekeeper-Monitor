@@ -1,8 +1,8 @@
 name: Public site health
 on:
   workflow_dispatch:
-  # Kein taeglicher Online-Check: oeffentliche Pages-Verteilung ist deaktiviert.
-  # Bei ausdruecklich freigegebener Veroeffentlichung manuell pruefen.
+  # Kein taeglicher Online-Check. Die oeffentliche URL war am 30.11.2026 erreichbar;
+  # Pages-Quelle und ausgelieferte Revision bleiben ungeklaert. Nur manuell read-only pruefen.
 permissions:
   contents: read
 jobs:
