@@ -3,6 +3,7 @@ import contextlib
 import io
 import os
 import re
+import runpy
 import tempfile
 import unittest
 from pathlib import Path
@@ -66,9 +67,29 @@ class ModelReadinessTests(unittest.TestCase):
         self.assertIn("READINESS_RESULT: ${{ needs.control.outputs.readiness_result }}", workflow)
 
         report = (root / "scripts" / "autonomous_control_report.py").read_text(encoding="utf-8")
-        self.assertIn("AI data readiness (separate release gate)", report)
-        self.assertIn("BLOCKED", report)
-        self.assertIn("AI readiness is a separate release gate", report)
+        self.assertIn("KI-Datenbereitschaft (separate Freigabesperre)", report)
+        self.assertIn("BLOCKIERT", report)
+        self.assertIn("KI-Bereitschaft ist eine separate Freigabesperre", report)
+
+    def test_report_marks_missing_real_dataset_as_blocked_in_german(self):
+        root = Path(__file__).resolve().parents[1]
+        output = io.StringIO()
+        env = {
+            "STATIC_RESULT": "success",
+            "BROWSER_RESULT": "success",
+            "DISCOVERY_RESULT": "success",
+            "READINESS_RESULT": "failure",
+            "GITHUB_STEP_SUMMARY": "",
+        }
+        with patch.dict(os.environ, env):
+            with contextlib.redirect_stdout(output):
+                runpy.run_path(
+                    str(root / "scripts" / "autonomous_control_report.py"),
+                    run_name="__main__",
+                )
+        self.assertIn("KI-Datenbereitschaft (separate Freigabesperre)", output.getvalue())
+        self.assertIn("BLOCKIERT", output.getvalue())
+        self.assertIn("Keine Bilder heruntergeladen oder freigegeben", output.getvalue())
 
 
 if __name__ == "__main__":
