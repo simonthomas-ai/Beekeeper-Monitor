@@ -1,4 +1,95 @@
-# VespaGuard – Live-Audit 30.11.2026, 02:38 CET
+# VespaGuard – Live-Audit 30.11.2026, 06:09 CET
+
+> Dieser Abschnitt ersetzt die veralteten Statusaussagen des darunter archivierten Snapshots. Alle Aussagen beziehen sich auf die in den verlinkten GitHub-Commits und Actions-Runs verifizierten Stände.
+
+## Aktuelle Hauptzweige
+
+- Beekeeper-Monitor `main`: `71bbf25a36fc1eec2f54d7594f50ef95c9af6f94`.
+- BeeKeeper3000 `main`: `9bc0430ab59d2ae9c966fd76fc6848fb11568979` (PR #178 wurde gemergt).
+- Beide Repositories sind öffentlich. Beide Main-Branches melden `protected=false`; beide Ruleset-Listen sind leer.
+
+## CI auf den exakten Main-Commits
+
+### Beekeeper-Monitor – `71bbf25a`
+
+- [Ein-Klick-Gesamttest #46331593871](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46331593871): erfolgreich.
+- [Repository-Integration #46331593858](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46331593858): erfolgreich.
+- [CodeQL #46331593857](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46331593857): erfolgreich.
+
+### BeeKeeper3000 – `9bc0430a`
+
+- [Quality Gates #46355617824](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46355617824): erfolgreich.
+- [Network Tests #46355617841](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46355617841): erfolgreich.
+- [Bridge Security #46355617838](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46355617838): erfolgreich.
+- [Supply Chain/SBOM #46355617821](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46355617821): erfolgreich.
+- [CodeQL #46355617813](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46355617813): erfolgreich.
+
+## Herkunftsbehandlung: teilweise behoben, Producer-Vertrag noch offen
+
+BeeKeeper PR [#178](https://github.com/simonthomas-ai/BeeKeeper3000/pull/178) ist in Main gemergt. In `network/source_events.py` wird fehlendes `origin` nun als `legacy_unverified` normalisiert. Der Source-Store setzt serverseitig `origin_explicit`; alte Journal-Zeilen ohne diesen Marker bleiben für die Bridge quarantänisiert. Der Marker beweist nur, dass das Feld im POST vorhanden war, nicht, dass eine echte Kamera oder ein vertrauenswürdiger Producer dahinterstand.
+
+**Noch offen in BeeKeeper-Main:** `camera/outbox.py` und `camera/contracts.py` verwenden weiterhin den alten Sechs-Felder-Vertrag und erzeugen kein explizites `origin`. Die Main-Integration ist daher noch nicht auf den neuen Source-API-Vertrag umgestellt.
+
+BeeKeeper PR [#165](https://github.com/simonthomas-ai/BeeKeeper3000/pull/165):
+- aktueller Head `19516f0734c8708ee0c7a69a99f531222775e958`;
+- 22 Commits voraus / 0 zurück, GitHub meldet mergeable;
+- fünf aktuelle CI-Runs auf genau diesem Commit erfolgreich: [Quality Gates #46357060395](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46357060395), [Network #46357060383](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46357060383), [Supply Chain #46357060399](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46357060399), [Windows Launcher #46357060351](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46357060351), [CodeQL #46357060424](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46357060424).
+- Die Kamera-Outbox verlangt explizites `origin=camera`; mehrdeutige Altzeilen werden nicht umklassifiziert und blockieren die Initialisierung fail-closed.
+- Draft bleibt bis zur geordneten Stationssicherung und kontrollierten Altclientprüfung. Keine Produktionsmigration.
+
+## Cross-Repository-Integration
+
+Monitor Main pinnt in `cross-repo-integration.yml` und `gesamttest.yml` noch BeeKeeper-Commit `04dd0e531acc3bd63d6fa0b2ea193ad997bae8cf`, also den Stand vor PR #178.
+
+Monitor PR [#407](https://github.com/simonthomas-ai/Beekeeper-Monitor/pull/407) aktualisiert den Pin auf aktuellen BeeKeeper-Main `9bc0430a`. Die Repository-Integration [#46356189744](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46356189744) scheiterte erwartungsgemäß: `camera/outbox.py` weist das Ereignis mit `outbox accepts only the strict source event schema` zurück. Die Fehlermeldung wurde im Joblog verifiziert; der Fix ist nicht, `origin` aus dem Vertrag zu entfernen.
+
+Monitor PR [#397](https://github.com/simonthomas-ai/Beekeeper-Monitor/pull/397):
+- aktueller Head `5c0bdc0f3c4173a8dc296c464a952e024dae422f`, 29 Commits voraus / 0 zurück;
+- pinnt absichtlich auf BeeKeeper PR #165 Head `19516f0`, nicht auf BeeKeeper-Main;
+- aktuelle Läufe erfolgreich: [Repository-Integration #46357270692](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46357270692), [Gesamttest #46357270710](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46357270710), [Integration Contracts #46357270693](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46357270693), [CodeQL #46357270854](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46357270854).
+- Joblog bestätigt den exakten Partner-Checkout `19516f0`, 32 Source-API-Tests, 77 Integrationstests, 16 Node-Bridge-Tests, zwei HTTP-Smoke-Tests und den 205-Ereignis-Synthetic-E2E-Test.
+- Das ist ein erfolgreicher PR-gegen-PR-Vertragstest, keine erfolgreiche Main-gegen-Main-Integration und kein Feldtest.
+
+BeeKeeper PR #174 ist gegenüber aktuellem Main `9bc0430a` um einen Commit zurück und muss vor einer späteren Freigabe synchronisiert und neu getestet werden.
+
+## Reale Kamera-/Modellintegration
+
+BeeKeeper Issue [#172](https://github.com/simonthomas-ai/BeeKeeper3000/issues/172) bleibt offen. Der vollständige geerbte Hornet3000-C++-Quellbaum und ein realer Kamera-/Modell-Producer sind nicht in den aktuellen BeeKeeper-Source-API-Pfad eingebunden. Die Bridge-/E2E-Prüfung verwendet synthetische Metadaten und Loopback. Keine reale Kamera-Inferenz, Funkstrecke oder Raspberry-Pi-Dauerprüfung ist nachgewiesen.
+
+## KI, Modelle und Datensatzrechte
+
+- Monitor `models/candidates.json` enthält sechs Kandidaten; alle stehen auf `rights_and_runtime_pending`.
+- Keine freigegebenen Gewichte, kein freigegebener Trainingsdatensatz und kein unabhängiger Holdout sind vorhanden.
+- Der aktuelle Main-Baum enthält kein vollständiges `datasets/beekeeper/` mit Train/Val/Test, Provenienz und geprüften Annotationen.
+- Der letzte ausführliche Readiness-Job auf dem vorherigen Main-Stand meldete `MODEL_STATUS=failure`, `TRAINING_STATUS=failure`, `ANNOTATIONS_STATUS=failure`; der Trainings-CLI-Log nennt das fehlende reale Dataset-Verzeichnis. Die Zähl-/Unit-Tests ersetzen keine Datenvalidierung.
+- Die Modell-Lizenzprüfung vom 27.11.2026 dokumentiert nur Upstream-Repository-Lizenzdateien und Aufgabenangaben. Sie bestätigt keine Rechte an jedem Trainingsbild oder an den Gewichten. Waspinator bleibt ebenfalls ungeklärt.
+- GBIF CC BY 4.0 ist nur ein Taxonomie-/Datenquellenbeleg, keine Bildlizenz.
+- BeeKeeper `LICENSES.md` ist ein vorläufiges Engineering-Inventar. Beide Repositories haben keine Root-`LICENSE`; die vollständige Herkunfts-/Copyright-Kette des geerbten Hornet3000-Quellcodes ist nicht abgeschlossen.
+
+Keine Modellgewichte heruntergeladen, keine Trainingsbilder übernommen, keine Inferenz aktiviert. 99-%-Erkennungsqualität ist nicht nachgewiesen.
+
+## Deployment, Datenschutz und Governance
+
+- Monitor-Repository-Metadaten melden `has_pages=true`. Die aktuelle `pages.yml` (Blob `abbf4174`) ist `workflow_dispatch`-Verify-only, staged lokal und enthält keinen Pages-Upload oder Deploy-Schritt. Die Pages-Einstellungen/Quelle selbst sind über die verfügbare Verbindung nicht abrufbar; branchbasierte Veröffentlichung kann deshalb nicht ausgeschlossen werden.
+- Ein bekannter historischer Actions-Artefakt-Eintrag wurde erneut geprüft: Run [#45803405754](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/45803405754), Artifact `15108012720`, `vespaguard-private-pwa`, 65.655 Bytes, `expired=false`, Ablauf 03.12.2026 10:39:53 UTC. Der Inhalt wurde nicht heruntergeladen. Die ältere Inventur von 164 Artefakten (28.11.) wurde nicht vollständig wiederholt.
+- Beide Main-Branches sind `protected=false`; Ruleset-Listen sind leer. Die Branch-Protection-Detailabfrage liefert HTTP 403. Keine administrativen Regeln geändert.
+- IndexedDB-/SQLite-Daten sind nicht zusätzlich anwendungsseitig verschlüsselt. JSON-Exporte können Fotos, Freitext und GPS enthalten. Impressum und Datenschutzhinweise enthalten Betreiber-/Kontakt-/Rechtsgrundlagen-Platzhalter.
+- Issue [#340](https://github.com/simonthomas-ai/Beekeeper-Monitor/issues/340) hält die ungeklärte Pages-Einstellung fest; Issue [#318](https://github.com/simonthomas-ai/Beekeeper-Monitor/issues/318) hält die erforderliche manuelle Altartefakt-Löschung fest.
+
+## Nächster sicherer Schritt
+
+1. Station geordnet stoppen; konsistente SQLite-Sicherung einschließlich WAL-/Checkpoint-Prüfung erstellen.
+2. Ausschließlich die Sicherung mit `camera.audit_outbox_origins` read-only prüfen. Exitcode 2 oder 3: Upgrade stoppen.
+3. Altclient-Verhalten klären; erst danach BeeKeeper PR #165 erneut prüfen und über Merge entscheiden.
+4. Danach Monitor-Pin auf den endgültigen BeeKeeper-Main aktualisieren und Main-gegen-Main-E2E erneut ausführen.
+5. PR #174 nach PR #178 synchronisieren und erneut testen.
+6. Erst nach Producer-, Rechte-, Datenschutz- und unabhängiger Feldvalidierung über KI-/Pilotfreigabe entscheiden.
+
+Keine Produktionsdatenbank verändert, keine privaten Fotos/Audio/GPS/Secrets übertragen, keine unfreigegebenen Modelle oder Trainingsdaten geladen, kein öffentliches Deployment ausgelöst.
+
+---
+
+## Historischer Auditstand – 30.11.2026, 02:38 CET
 
 ## Verifizierte Hauptzweige
 
