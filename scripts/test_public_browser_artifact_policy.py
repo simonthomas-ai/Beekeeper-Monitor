@@ -57,13 +57,13 @@ def _permissions_are_read_only(content: str) -> bool:
 
 class PublicBrowserArtifactPolicyTests(unittest.TestCase):
     def test_permission_policy_checks_nested_job_scopes(self):
-        safe = "permissions:\\n  contents: read\\njobs:\\n  verify:\\n    permissions:\\n      contents: read\\n"
-        unsafe_contents = "permissions:\\n  contents: read\\njobs:\\n  publish:\\n    permissions:\\n      contents: write\\n"
-        unsafe_token = "permissions:\\n  contents: read\\njobs:\\n  publish:\\n    permissions:\\n      id-token: write\\n"
+        safe = "permissions:\n  contents: read\njobs:\n  verify:\n    permissions:\n      contents: read\n"
+        unsafe_contents = "permissions:\n  contents: read\njobs:\n  publish:\n    permissions:\n      contents: write\n"
+        unsafe_token = "permissions:\n  contents: read\njobs:\n  publish:\n    permissions:\n      id-token: write\n"
         self.assertTrue(_permissions_are_read_only(safe))
         self.assertFalse(_permissions_are_read_only(unsafe_contents))
         self.assertFalse(_permissions_are_read_only(unsafe_token))
-        self.assertFalse(_permissions_are_read_only("jobs:\\n  verify:\\n    runs-on: ubuntu-latest\\n"))
+        self.assertFalse(_permissions_are_read_only("jobs:\n  verify:\n    runs-on: ubuntu-latest\n"))
 
 
     def test_browser_diagnostics_are_manual_and_ephemeral(self):
