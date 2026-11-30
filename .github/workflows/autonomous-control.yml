@@ -127,7 +127,7 @@ jobs:
               `Protokolle und Artefakte: ${runUrl}`,
               '',
               'Bitte Ursache der fehlgeschlagenen Softwareprüfung prüfen. Keine automatische Codeänderung oder Lizenzfreigabe.'
-            ].join('\\n');
+            ].join('\n');
             const { data: issues } = await github.rest.issues.listForRepo({
               ...context.repo, state: 'open', per_page: 100
             });
@@ -135,7 +135,7 @@ jobs:
             if (existing) {
               await github.rest.issues.createComment({
                 ...context.repo, issue_number: existing.number,
-                body: `Erneuter Softwareprüfungsfehler: ${runUrl}\\n\\n${failed.map(([name, status]) => `- ${name}: ${status}`).join('\\n')}\\n\\nAI data readiness (separate release gate): ${readiness}`
+                body: `Erneuter Softwareprüfungsfehler: ${runUrl}\n\n${failed.map(([name, status]) => `- ${name}: ${status}`).join('\n')}\n\nAI data readiness (separate release gate): ${readiness}`
               });
             } else {
               await github.rest.issues.create({...context.repo, title, body});
