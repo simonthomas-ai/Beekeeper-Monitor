@@ -1,3 +1,37 @@
+# Aktueller Projektstatus – 30.11.2026, 06:09 CET
+
+> Maßgeblich ist der aktuelle Auditbericht [docs/LIVE-AUDIT-2026-11-30.md](docs/LIVE-AUDIT-2026-11-30.md). Der darunter erhaltene Statusverlauf ist Historie und darf nicht als aktueller Main-/PR-Stand gelesen werden.
+
+## Hauptzweige
+- Beekeeper-Monitor `main`: `71bbf25a36fc1eec2f54d7594f50ef95c9af6f94`.
+- BeeKeeper3000 `main`: `9bc0430ab59d2ae9c966fd76fc6848fb11568979`; PR #178 ist gemergt.
+
+## Verifizierte Main-CI
+- Monitor: Gesamttest [#46331593871](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46331593871), Repository-Integration [#46331593858](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46331593858), CodeQL [#46331593857](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/46331593857): erfolgreich.
+- BeeKeeper: Quality Gates [#46355617824](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46355617824), Network [#46355617841](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46355617841), Bridge Security [#46355617838](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46355617838), Supply Chain/SBOM [#46355617821](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46355617821), CodeQL [#46355617813](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46355617813): erfolgreich.
+
+## Release- und Integrationsblocker
+- BeeKeeper PR #165 Head `19516f0`: 22 ahead / 0 behind, fünf aktuelle CI-Runs erfolgreich; Draft bis geordnete Stationssicherung und kontrollierte Altclientprüfung.
+- Monitor PR #397 Head `5c0bdc0`: vier aktuelle Workflows erfolgreich, testet gegen PR #165 – nicht gegen BeeKeeper-Main.
+- Monitor-Main pinnt noch den kompatiblen BeeKeeper-Stand `04dd0e53`. Der Versuch, BeeKeeper-Main `9bc0430a` zu pinnen, scheitert noch am alten Kamera-Outbox-Vertrag (Monitor PR #407, Repository-Integration #46356189744).
+- BeeKeeper PR #174 liegt einen Commit hinter aktuellem Main; vor Freigabe synchronisieren und neu testen.
+- Kein realer Hornet3000-Kamera-/Modell-Producer nachgewiesen (BeeKeeper Issue #172).
+
+## KI, Rechte und Datenschutz
+- Sechs Monitor-Modellkandidaten bleiben `rights_and_runtime_pending`; Modellselektor deaktiviert, ONNX-Runtime fail-closed. Kein Modellgewichts- oder Trainingsbildimport.
+- `datasets/beekeeper/` und geprüfte Annotationen fehlen; unabhängige Modellvalidierung und 99-%-Nachweis fehlen.
+- Beide Repositories haben keine Root-`LICENSE`; die BeeKeeper-Lizenzinventur ist vorläufig.
+- Monitor meldet `has_pages=true`; die aktuellen Workflows enthalten keinen Upload/Deploy. Pages-Quelle bleibt administrativ ungeklärt.
+- Beide Main-Branches sind ungeschützt, Ruleset-Listen leer. Impressum und Datenschutzhinweise enthalten Betreiber-/Kontaktplatzhalter.
+- Ein bekannter historischer PWA-Actions-Artefakt-Eintrag ist noch nicht abgelaufen; Löschung erfordert manuelle GitHub-Aktion.
+
+## Nächster sicherer Schritt
+Station geordnet stoppen, konsistente SQLite-Sicherung einschließlich WAL-/Checkpoint-Prüfung erstellen und ausschließlich die Sicherung read-only mit `camera.audit_outbox_origins` prüfen. Erst nach Altclientprüfung über PR #165 entscheiden. Keine Produktionsmigration, keine KI-/Alarmfreigabe und kein Deployment.
+
+---
+
+## Historischer Statusverlauf
+
 ## Live-Audit-Snapshot – 29.11.2026, 23:43 CET
 
 ### Verifizierter Stand der Hauptzweige
