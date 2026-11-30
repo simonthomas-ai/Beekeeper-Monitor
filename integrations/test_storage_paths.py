@@ -84,6 +84,31 @@ class SQLiteStoragePathTests(unittest.TestCase):
         with self.assertRaisesRegex(UnsafeSQLitePath, "regular files"):
             validate_sqlite_storage(fifo)
 
+    @unittest.skipUnless(os.name == "posix", "POSIX directory modes are not available")
+    def test_event_store_rejects_group_world_writable_nonsticky_ancestor(self):
+        unsafe = self.root / "unsafe-ancestor"
+        unsafe.mkdir(mode=0o700)
+        os.chmod(unsafe, 0o777)
+        private = unsafe / "private"
+        private.mkdir(mode=0o700)
+        with self.assertRaisesRegex(PermissionError, "ancestor directories"):
+            SQLiteEventStore(str(private / "events.sqlite3"))
+        self.assertFalse((private / "events.sqlite3").exists())
+
+    @unittest.skipUnless(os.name == "posix", "POSIX directory modes are not available")
+    def test_backup_rejects_group_world_writable_nonsticky_ancestor(self):
+        source = self.root / "source.sqlite3"
+        with sqlite3.connect(source) as db:
+            db.execute("CREATE TABLE events (event_id TEXT, kind TEXT, device_id TEXT, event_timestamp TEXT, received_at TEXT, event_json TEXT)")
+        unsafe = self.root / "unsafe-ancestor"
+        unsafe.mkdir(mode=0o700)
+        os.chmod(unsafe, 0o777)
+        private = unsafe / "private"
+        private.mkdir(mode=0o700)
+        with self.assertRaisesRegex(PermissionError, "ancestor directories"):
+            backup_database(source, private / "backup.sqlite3")
+        self.assertFalse((private / "backup.sqlite3").exists())
+
     def test_backup_rejects_symlinked_source(self):
         real = self.root / "real.sqlite3"
         with sqlite3.connect(real) as db:
