@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 import stat
-from pathlib import Path
+from pathlib import Path, PurePath
 
 
 class UnsafeSQLitePath(ValueError):
@@ -31,7 +31,7 @@ def _is_link_or_junction(path: Path) -> bool:
 
 def reject_link_components(path: str | os.PathLike) -> Path:
     """Return an absolute lexical path after rejecting traversal and linked components."""
-    candidate = Path(path).expanduser()
+    candidate = path.expanduser() if isinstance(path, PurePath) else Path(path).expanduser()
     if ".." in candidate.parts:
         raise UnsafeSQLitePath("SQLite path must not contain parent traversal")
     try:
