@@ -115,7 +115,7 @@ class ModelReadinessTests(unittest.TestCase):
         self.assertIn("Angaben (sind derzeit|noch) unvollständig", health)
         self.assertIn("::error::Public legal pages contain unresolved placeholders", health)
         self.assertIn("workflow_dispatch:", health)
-        self.assertIn("permissions:\\n  contents: read", health)
+        self.assertIn("permissions:\n  contents: read", health)
         self.assertNotIn("actions/upload-artifact", health)
         self.assertNotIn("deploy-pages", health)
 
