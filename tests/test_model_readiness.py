@@ -110,6 +110,7 @@ class ModelReadinessTests(unittest.TestCase):
 
         health = (root / ".github" / "workflows" / "site-health.yml").read_text(encoding="utf-8")
         self.assertIn("for page in datenschutz.html impressum.html", health)
+        self.assertIn("grep -Eq '\\[[^]]+\\]'", health)
         self.assertIn("TATSÄCHLICHE NATÜRLICHE ODER JURISTISCHE PERSON", health)
         self.assertIn("MUSTER[[:space:]]*/[[:space:]]*PLATZHALTER", health)
         self.assertIn("Angaben (sind derzeit|noch) unvollständig", health)
