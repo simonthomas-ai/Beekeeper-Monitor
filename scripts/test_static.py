@@ -99,13 +99,18 @@ assert 'src="./integrations-ui.js"' in html
 assert "./live-media.js" in sw
 assert "SHELL.has(url.href)" in sw
 
-# Hosting/privacy disclosure must match the verified workflow, not assume a live Pages source.
+# Hosting/privacy disclosure must match the dated read-only public-site evidence.
 privacy = (root / "datenschutz.html").read_text(encoding="utf-8")
-assert "Die aktive Hosting- und Veröffentlichungsquelle ist derzeit nicht technisch bestätigt." in privacy
+assert "Die öffentliche URL" in privacy
+assert "30.11.2026 um 15:53 UTC" in privacy
+assert "GitHub Actions Run #44923717137 (Attempt 2)" in privacy
+assert "verglich den ausgelieferten Inhalt nicht mit" in privacy
+assert "has_pages=true" in privacy
+assert "Die konkrete Pages-Quelle muss ein Administrator" in privacy
 assert "Der manuelle GitHub-Actions-Workflow" in privacy
 assert "keinen Pages-Upload und keinen Deployment-Schritt" in privacy
-assert "Falls die Website über GitHub Pages bereitgestellt wird" in privacy
-assert "Die statische Website wird über GitHub Pages bereitgestellt." not in privacy
+assert "Das deaktiviert keine bereits bestehende Veröffentlichung." in privacy
+assert "Falls die Website über GitHub Pages bereitgestellt wird" not in privacy
 assert "Der statische Website-Auftritt verbindet sich in diesem Build nicht mit dieser lokalen Datenbank." in privacy
 assert "Der öffentliche GitHub-Pages-Auftritt verbindet sich nicht mit dieser Datenbank." not in privacy
 

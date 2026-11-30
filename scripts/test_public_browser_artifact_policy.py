@@ -105,6 +105,23 @@ class PublicBrowserArtifactPolicyTests(unittest.TestCase):
                     self.assertNotIn(marker, content)
                 self.assertIn("persist-credentials: false", content)
 
+    def test_public_site_health_is_manual_read_only_and_non_publishing(self):
+        content = (WORKFLOWS / "site-health.yml").read_text(encoding="utf-8")
+        triggers = content.split("permissions:", 1)[0]
+        events = re.findall(r"(?m)^  ([A-Za-z0-9_-]+):", triggers)
+        self.assertEqual(events, ["workflow_dispatch"])
+        self.assertTrue(_permissions_are_read_only(content))
+        self.assertNotIn("actions: write", content)
+        self.assertNotIn("pages: write", content)
+        self.assertNotIn("id-token: write", content)
+        for marker in FORBIDDEN_PUBLISH_MARKERS:
+            with self.subTest(forbidden=marker):
+                self.assertNotIn(marker, content)
+        self.assertIn("curl --fail", content)
+        self.assertIn("datenschutz.html", content)
+        self.assertIn("impressum.html", content)
+        self.assertIn("::error::Public legal pages contain unresolved placeholders", content)
+
     def test_pwa_workflows_stage_only_on_the_ephemeral_runner(self):
         pages = (WORKFLOWS / "pages.yml").read_text(encoding="utf-8")
         preview = (WORKFLOWS / "private-pwa.yml").read_text(encoding="utf-8")

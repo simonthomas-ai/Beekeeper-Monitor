@@ -6,7 +6,7 @@ Offline-fähige Beobachtungs-PWA für Imker zur Erfassung und Sichtung von Hinwe
 
 **Wichtig:** Projekt im Aufbau. Es gibt kein lokales, freigegebenes oder feldvalidiertes KI-Erkennungsmodell und keine nachgewiesene Erkennungsgenauigkeit. Die automatische KI-Inferenz ist in diesem Build deaktiviert; die App zeigt nur Modellkandidaten und Freigabevoraussetzungen an. Sie ist ein Beobachtungs- und Suchhinweissystem, keine bestätigende Artbestimmung und keine Grundlage für Nestzerstörung. Details: [STATUS.md](STATUS.md) und [iPhone-Kameratest](docs/IPHONE-HTTPS-KAMERATEST.md).
 
-**Öffentliche Bereitstellung:** Die aktuellen Pages- und PWA-Workflows führen nur lokale Prüfungen bzw. Staging aus und enthalten keinen Upload- oder Deploy-Schritt. Die Repository-Metadaten melden jedoch weiterhin `has_pages=true`; Pages-Quelle, Custom Domain und tatsächliche Erreichbarkeit sind über die verfügbare Schnittstelle nicht verifiziert. Eine bestehende branchbasierte Veröffentlichung ist daher nicht ausgeschlossen. Bis zur administrativen Prüfung unter **Settings → Pages** darf Pages nicht als nachweislich deaktiviert gelten. Die frühere URL https://simonthomas-ai.github.io/Beekeeper-Monitor/ ist in dieser Prüfung nicht erreichbar/verifizierbar gewesen. Für Tests die PWA lokal starten; keine öffentliche Veröffentlichung ohne gesonderte Freigabe.
+**Öffentliche Bereitstellung:** Die aktuellen Pages- und PWA-Workflows führen nur lokale Prüfungen bzw. Staging aus und enthalten keinen Upload- oder Deploy-Schritt. Trotzdem ist die öffentliche URL https://simonthomas-ai.github.io/Beekeeper-Monitor/ am 30.11.2026 um 15:53 UTC durch den read-only-Healthcheck [#44923717137 (Attempt 2)](https://github.com/simonthomas-ai/Beekeeper-Monitor/actions/runs/44923717137) als erreichbar bestätigt worden; der Marker und alle abgefragten Assets antworteten erfolgreich. `has_pages=true`; die Pages-Quelle und die tatsächlich ausgelieferte Revision bleiben unbekannt. Die aktuelle Main-Version enthält weiterhin Platzhalter in Impressum und Datenschutz. Wenn keine öffentliche Website beabsichtigt ist, muss ein Administrator die bestehende Veröffentlichung unter **Settings → Pages** deaktivieren/unpublishen. Kein expliziter Deploy-Schritt wurde durch diesen Audit ausgelöst. Da eine branchbasierte Pages-Quelle auf `main` nicht ausgeschlossen ist, könnten Main-Merges dennoch automatisch veröffentlichen; bis zur administrativen Klärung bleiben weitere Main-Merges ausgesetzt. Die Website als öffentlich behandeln und keine Feld- oder Nutzerdaten dort verwenden. Details: [Live-Audit 30.11.2026](docs/LIVE-AUDIT-2026-11-30-1600.md) und [Deployment-Dokumentation](docs/DEPLOYMENT.md).
 
 ## Was es heute kann
 
@@ -52,13 +52,13 @@ npm ci && npx playwright install --with-deps && npm run test:e2e   # Node.js 22,
 npm audit --audit-level=high   # bekannte hohe/kritische npm-Advisories pruefen
 ```
 
-Die npm-Abhaengigkeiten sind ueber `package-lock.json` fixiert; lokale und automatisierte Installationen verwenden `npm ci`. Dependabot prueft npm- und GitHub-Actions-Abhaengigkeiten woechentlich. Die GitHub-Actions-Workflows in `.github/workflows/` prüfen unter anderem WebKit-/iPhone-Emulation und Trainingsdaten-Gates. Die Workflows prüfen bzw. stagen lokal und veröffentlichen nicht; da `has_pages=true` gemeldet wird und die administrative Pages-Quelle ungeklärt ist, ist eine bestehende Veröffentlichung nicht ausgeschlossen. Ein grüner CI-Lauf bedeutet weder eine geklärte Hosting-Einstellung noch Modell- oder Feldfreigabe.
+Die npm-Abhaengigkeiten sind ueber `package-lock.json` fixiert; lokale und automatisierte Installationen verwenden `npm ci`. Dependabot prueft npm- und GitHub-Actions-Abhaengigkeiten woechentlich. Die GitHub-Actions-Workflows in `.github/workflows/` prüfen unter anderem WebKit-/iPhone-Emulation und Trainingsdaten-Gates. Die aktuellen Workflows prüfen bzw. stagen lokal und veröffentlichen nicht; dennoch ist die bestehende Pages-URL laut Healthcheck vom 30.11.2026 öffentlich erreichbar. Der Live-Inhalt wurde nicht gegen `main` verglichen. Ein grüner CI-Lauf bedeutet weder eine geklärte Hosting-Einstellung noch Modell- oder Feldfreigabe.
 
 ## Dokumentation
 
 | Thema | Datei |
 | --- | --- |
-| Abnahmestand und offene Punkte | [STATUS.md](STATUS.md) |
+| Aktueller Live-Audit (30.11.2026) und offene Punkte | [Live-Audit](docs/LIVE-AUDIT-2026-11-30-1600.md) · [Historische Statusübersicht](STATUS.md) |
 | Zusammenspiel mit BeeKeeper3000 | [docs/VESPAGUARD-INTEGRATION.md](docs/VESPAGUARD-INTEGRATION.md) |
 | Deployment und Betrieb | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | Datenlebenszyklus und Datenschutz | [docs/DATA-LIFECYCLE-AND-PRIVACY.md](docs/DATA-LIFECYCLE-AND-PRIVACY.md) |

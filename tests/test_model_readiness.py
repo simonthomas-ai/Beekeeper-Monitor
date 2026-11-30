@@ -92,5 +92,34 @@ class ModelReadinessTests(unittest.TestCase):
         self.assertIn("Keine Bilder heruntergeladen oder freigegeben", output.getvalue())
 
 
+    def test_deployment_docs_reflect_public_site_healthcheck(self):
+        root = Path(__file__).resolve().parents[1]
+        readme = (root / "README.md").read_text(encoding="utf-8")
+        deployment = (root / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")
+
+        self.assertIn("44923717137", readme)
+        self.assertIn("15:53 UTC", readme)
+        self.assertIn("44923717137", deployment)
+        self.assertIn("öffentlich", deployment)
+        self.assertIn("erreichbar", deployment)
+        self.assertNotIn("nicht erreichbar/verifizierbar gewesen", readme)
+        self.assertNotIn(
+            "Die Erreichbarkeit und der Inhalt einer bestehenden Pages-Veröffentlichung wurden nicht verifiziert.",
+            deployment,
+        )
+
+        health = (root / ".github" / "workflows" / "site-health.yml").read_text(encoding="utf-8")
+        self.assertIn("for page in datenschutz.html impressum.html", health)
+        self.assertIn("grep -Eq '\\[[^]]+\\]'", health)
+        self.assertIn("TATSÄCHLICHE NATÜRLICHE ODER JURISTISCHE PERSON", health)
+        self.assertIn("MUSTER[[:space:]]*/[[:space:]]*PLATZHALTER", health)
+        self.assertIn("Angaben (sind derzeit|noch) unvollständig", health)
+        self.assertIn("::error::Public legal pages contain unresolved placeholders", health)
+        self.assertIn("workflow_dispatch:", health)
+        self.assertIn("permissions:\n  contents: read", health)
+        self.assertNotIn("actions/upload-artifact", health)
+        self.assertNotIn("deploy-pages", health)
+
+
 if __name__ == "__main__":
     unittest.main()
