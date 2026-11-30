@@ -1,4 +1,4 @@
-"""Model inventory must fail visibly without blocking software CI.""" 
+"""Model inventory must fail visibly without blocking software CI."""
 import contextlib
 import io
 import os
@@ -32,7 +32,7 @@ class ModelReadinessTests(unittest.TestCase):
         )[0]
 
         required_software_gates = re.findall(
-            r'(?m)^\\s*test "\\$([A-Z_]+)" = success\\s*$',
+            r'(?m)^\s*test "\$([A-Z_]+)" = success\s*$',
             overall
         )
         self.assertEqual(
@@ -41,7 +41,7 @@ class ModelReadinessTests(unittest.TestCase):
         )
         self.assertIn("MODEL_STATUS: ${{ steps.model.outcome }}", workflow)
         self.assertIn("KI-Dateninventur (nur Zählung, nicht validiert)", workflow)
-        self.assertIn("id: model\\n        continue-on-error: true", workflow)
+        self.assertIn("id: model\n        continue-on-error: true", workflow)
         self.assertIn("TRAINING_STATUS: ${{ steps.training.outcome }}", workflow)
         self.assertIn("ANNOTATIONS_STATUS: ${{ steps.annotations.outcome }}", workflow)
 
@@ -52,7 +52,7 @@ class ModelReadinessTests(unittest.TestCase):
             "      - name: Fail on incomplete software checks", 1
         )[1].split("\n\n  record-failed-checks:", 1)[0]
         required_software_gates = re.findall(
-            r'(?m)^\\s*test "\\$([A-Z_]+)" = success\\s*$',
+            r'(?m)^\s*test "\$([A-Z_]+)" = success\s*$',
             software_gate
         )
         self.assertEqual(
@@ -71,5 +71,5 @@ class ModelReadinessTests(unittest.TestCase):
         self.assertIn("AI readiness is a separate release gate", report)
 
 
-if __test__:
+if __name__ == "__main__":
     unittest.main()
