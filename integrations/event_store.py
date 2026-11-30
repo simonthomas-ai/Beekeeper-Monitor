@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from integrations.event_contracts import HiveEvent
-from integrations.storage_paths import reject_link_components, validate_sqlite_storage
+from integrations.storage_paths import reject_link_components, validate_private_directory, validate_sqlite_storage
 
 
 class SQLiteEventStore:
@@ -40,17 +40,8 @@ class SQLiteEventStore:
     def _validate_storage_paths(self, *, check_directory: bool = False) -> None:
         """Reject linked/special SQLite files before SQLite or chmod can touch them."""
         validate_sqlite_storage(self.path, allow_missing_database=True)
-        if check_directory and os.name == "posix":
-            parent = Path(self.path).parent
-            details = parent.lstat()
-            if not stat.S_ISDIR(details.st_mode):
-                raise PermissionError("SQLite parent must be a real directory")
-            if details.st_uid != os.getuid():
-                raise PermissionError("SQLite directory must be owned by the service account")
-            if stat.S_IMODE(details.st_mode) & 0o077:
-                raise PermissionError(
-                    "SQLite directory must be private (mode 0700); choose a dedicated data directory"
-                )
+        if check_directory:
+            validate_private_directory(Path(self.path).parent)
 
     def _secure_files(self):
         """Validate storage paths, then restrict database and SQLite sidecars on POSIX."""
