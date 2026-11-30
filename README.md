@@ -6,7 +6,7 @@ Offline-fähige Beobachtungs-PWA für Imker zur Erfassung und Sichtung von Hinwe
 
 **Wichtig:** Projekt im Aufbau. Es gibt kein lokales, freigegebenes oder feldvalidiertes KI-Erkennungsmodell und keine nachgewiesene Erkennungsgenauigkeit. Die automatische KI-Inferenz ist in diesem Build deaktiviert; die App zeigt nur Modellkandidaten und Freigabevoraussetzungen an. Sie ist ein Beobachtungs- und Suchhinweissystem, keine bestätigende Artbestimmung und keine Grundlage für Nestzerstörung. Details: [STATUS.md](STATUS.md) und [iPhone-Kameratest](docs/IPHONE-HTTPS-KAMERATEST.md).
 
-**Öffentliche Bereitstellung:** Der GitHub-Pages-Deploy ist derzeit deaktiviert. Die frühere URL https://simonthomas-ai.github.io/Beekeeper-Monitor/ ist kein Nachweis einer erreichbaren oder freigegebenen Live-Anwendung. Für Tests die PWA lokal starten; keine öffentliche Bereitstellung ohne gesonderte Freigabe.
+**Öffentliche Bereitstellung:** Die aktuellen Pages- und PWA-Workflows führen nur lokale Prüfungen bzw. Staging aus und enthalten keinen Upload- oder Deploy-Schritt. Die Repository-Metadaten melden jedoch weiterhin `has_pages=true`; Pages-Quelle, Custom Domain und tatsächliche Erreichbarkeit sind über die verfügbare Schnittstelle nicht verifiziert. Eine bestehende branchbasierte Veröffentlichung ist daher nicht ausgeschlossen. Bis zur administrativen Prüfung unter **Settings → Pages** darf Pages nicht als nachweislich deaktiviert gelten. Die frühere URL https://simonthomas-ai.github.io/Beekeeper-Monitor/ ist in dieser Prüfung nicht erreichbar/verifizierbar gewesen. Für Tests die PWA lokal starten; keine öffentliche Veröffentlichung ohne gesonderte Freigabe.
 
 ## Was es heute kann
 
@@ -52,7 +52,7 @@ npm ci && npx playwright install --with-deps && npm run test:e2e   # Node.js 22,
 npm audit --audit-level=high   # bekannte hohe/kritische npm-Advisories pruefen
 ```
 
-Die npm-Abhaengigkeiten sind ueber `package-lock.json` fixiert; lokale und automatisierte Installationen verwenden `npm ci`. Dependabot prueft npm- und GitHub-Actions-Abhaengigkeiten woechentlich. Die GitHub-Actions-Workflows in `.github/workflows/` prüfen unter anderem WebKit-/iPhone-Emulation und Trainingsdaten-Gates. Der öffentliche GitHub-Pages-Deploy ist derzeit deaktiviert; ein grüner CI-Lauf bedeutet weder öffentliche Bereitstellung noch Modell- oder Feldfreigabe.
+Die npm-Abhaengigkeiten sind ueber `package-lock.json` fixiert; lokale und automatisierte Installationen verwenden `npm ci`. Dependabot prueft npm- und GitHub-Actions-Abhaengigkeiten woechentlich. Die GitHub-Actions-Workflows in `.github/workflows/` prüfen unter anderem WebKit-/iPhone-Emulation und Trainingsdaten-Gates. Die Workflows prüfen bzw. stagen lokal und veröffentlichen nicht; da `has_pages=true` gemeldet wird und die administrative Pages-Quelle ungeklärt ist, ist eine bestehende Veröffentlichung nicht ausgeschlossen. Ein grüner CI-Lauf bedeutet weder eine geklärte Hosting-Einstellung noch Modell- oder Feldfreigabe.
 
 ## Dokumentation
 
