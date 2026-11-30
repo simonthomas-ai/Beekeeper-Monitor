@@ -32,7 +32,8 @@ class ModelReadinessTests(unittest.TestCase):
         )[0]
 
         required_software_gates = re.findall(
-            r'(?m)^\s*test "\$([A-Z_]+)" = success\s*$', overall
+            r'(?m)^\\s*test "\\$([A-Z_]+)" = success\\s*$',
+            overall
         )
         self.assertEqual(
             required_software_gates,
@@ -40,10 +41,35 @@ class ModelReadinessTests(unittest.TestCase):
         )
         self.assertIn("MODEL_STATUS: ${{ steps.model.outcome }}", workflow)
         self.assertIn("KI-Dateninventur (nur Zählung, nicht validiert)", workflow)
-        self.assertIn('id: model\n        continue-on-error: true', workflow)
+        self.assertIn("id: model\\n        continue-on-error: true", workflow)
         self.assertIn("TRAINING_STATUS: ${{ steps.training.outcome }}", workflow)
         self.assertIn("ANNOTATIONS_STATUS: ${{ steps.annotations.outcome }}", workflow)
 
+    def test_autonomous_controller_separates_ai_readiness_from_software_ci(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github" / "workflows" / "autonomous-control.yml").read_text(encoding="utf-8")
+        software_gate = workflow.split(
+            "      - name: Fail on incomplete software checks", 1
+        )[1].split("\n\n  record-failed-checks:", 1)[0]
+        required_software_gates = re.findall(
+            r'(?m)^\\s*test "\\$([A-Z_]+)" = success\\s*$',
+            software_gate
+        )
+        self.assertEqual(
+            required_software_gates,
+            ["STATIC_RESULT", "BROWSER_RESULT", "DISCOVERY_RESULT"],
+        )
+        issue_condition = workflow.split("  record-failed-checks:", 1)[1].split(
+            "    runs-on:", 1
+        )[0]
+        self.assertNotIn("readiness_result", issue_condition)
+        self.assertIn("READINESS_RESULT: ${{ needs.control.outputs.readiness_result }}", workflow)
 
-if __name__ == "__main__":
+        report = (root / "scripts" / "autonomous_control_report.py").read_text(encoding="utf-8")
+        self.assertIn("AI data readiness (separate release gate)", report)
+        self.assertIn("BLOCKED", report)
+        self.assertIn("AI readiness is a separate release gate", report)
+
+
+if __test__:
     unittest.main()
