@@ -54,7 +54,7 @@ lines.extend([
     "AI readiness is a separate release gate and never follows from green software CI.",
     "This controller does not automatically merge code or send messages.",
 ])
-report = "\\n".join(lines) + "\\n"
+report = "\n".join(lines) + "\n"
 print(report)
 summary = os.getenv("GITHUB_STEP_SUMMARY")
 if summary:
