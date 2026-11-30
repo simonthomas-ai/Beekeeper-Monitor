@@ -58,7 +58,7 @@ Die npm-Abhaengigkeiten sind ueber `package-lock.json` fixiert; lokale und autom
 
 | Thema | Datei |
 | --- | --- |
-| Abnahmestand und offene Punkte | [STATUS.md](STATUS.md) |
+| Aktueller Live-Audit (30.11.2026) und offene Punkte | [Live-Audit](docs/LIVE-AUDIT-2026-11-30-1600.md) · [Historische Statusübersicht](STATUS.md) |
 | Zusammenspiel mit BeeKeeper3000 | [docs/VESPAGUARD-INTEGRATION.md](docs/VESPAGUARD-INTEGRATION.md) |
 | Deployment und Betrieb | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | Datenlebenszyklus und Datenschutz | [docs/DATA-LIFECYCLE-AND-PRIVACY.md](docs/DATA-LIFECYCLE-AND-PRIVACY.md) |
