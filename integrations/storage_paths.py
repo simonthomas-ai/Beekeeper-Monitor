@@ -35,7 +35,7 @@ def reject_link_components(path: str | os.PathLike) -> Path:
     if ".." in candidate.parts:
         raise UnsafeSQLitePath("SQLite path must not contain parent traversal")
     try:
-        absolute = Path(os.path.abspath(os.fspath(candidate)))
+        absolute = candidate.__class__(os.path.abspath(os.fspath(candidate)))
     except (OSError, TypeError, ValueError) as exc:
         raise UnsafeSQLitePath("SQLite path could not be normalized safely") from exc
     for component in (absolute, *absolute.parents):
@@ -51,7 +51,7 @@ def validate_sqlite_storage(
 ) -> Path:
     """Require a regular, single-link database and safe existing SQLite sidecars."""
     database = reject_link_components(path)
-    candidates = (database, *(Path(f"{database}{suffix}") for suffix in _SQLITE_SIDECARS))
+    candidates = (database, *(database.with_name(database.name + suffix) for suffix in _SQLITE_SIDECARS))
     for index, candidate in enumerate(candidates):
         candidate = reject_link_components(candidate)
         try:
