@@ -24,7 +24,8 @@ jobs:
           for page in datenschutz.html impressum.html; do
             curl --fail --location --retry 2 --connect-timeout 10 --max-time 40 --silent --show-error "${URL}${page}" -o "${page}"
           done
-          if grep -Eiq 'TATSÄCHLICHE NATÜRLICHE ODER JURISTISCHE PERSON|POSTANSCHRIFT|KONTAKT-E-MAIL|MUSTER[[:space:]]*/[[:space:]]*PLATZHALTER|Angaben (sind derzeit|noch) unvollständig' datenschutz.html impressum.html; then
+          if grep -Eq '\[[^]]+\]' datenschutz.html impressum.html || \
+             grep -Eiq 'TATSÄCHLICHE NATÜRLICHE ODER JURISTISCHE PERSON|POSTANSCHRIFT|KONTAKT-E-MAIL|MUSTER[[:space:]]*/[[:space:]]*PLATZHALTER|Angaben (sind derzeit|noch) unvollständig' datenschutz.html impressum.html; then
             echo "::error::Public legal pages contain unresolved placeholders; the site is not release-ready."
             exit 1
           fi
