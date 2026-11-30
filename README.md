@@ -52,7 +52,7 @@ npm ci && npx playwright install --with-deps && npm run test:e2e   # Node.js 22,
 npm audit --audit-level=high   # bekannte hohe/kritische npm-Advisories pruefen
 ```
 
-Die npm-Abhaengigkeiten sind ueber `package-lock.json` fixiert; lokale und automatisierte Installationen verwenden `npm ci`. Dependabot prueft npm- und GitHub-Actions-Abhaengigkeiten woechentlich. Die GitHub-Actions-Workflows in `.github/workflows/` prüfen unter anderem WebKit-/iPhone-Emulation und Trainingsdaten-Gates. Der öffentliche GitHub-Pages-Deploy ist derzeit deaktiviert; ein grüner CI-Lauf bedeutet weder öffentliche Bereitstellung noch Modell- oder Feldfreigabe.
+Die npm-Abhaengigkeiten sind ueber `package-lock.json` fixiert; lokale und automatisierte Installationen verwenden `npm ci`. Dependabot prueft npm- und GitHub-Actions-Abhaengigkeiten woechentlich. Die GitHub-Actions-Workflows in `.github/workflows/` prüfen unter anderem WebKit-/iPhone-Emulation und Trainingsdaten-Gates. Die Workflows prüfen bzw. stagen lokal und veröffentlichen nicht; da `has_pages=true` gemeldet wird und die administrative Pages-Quelle ungeklärt ist, ist eine bestehende Veröffentlichung nicht ausgeschlossen. Ein grüner CI-Lauf bedeutet weder eine geklärte Hosting-Einstellung noch Modell- oder Feldfreigabe.
 
 ## Dokumentation
 
