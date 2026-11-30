@@ -36,7 +36,8 @@ test('existing candidate catalog renders only disabled options', () => {
   assert.equal(view.ok, true);
   assert.equal(view.options.length, 6);
   assert.ok(view.options.every(option => option.disabled));
-  assert.ok(view.options.every(option => option.label.includes('gesperrt')));
+  assert.ok(view.options.every(option => option.label.includes('Repository-Lizenzhinweis')));
+  assert.ok(view.options.every(option => option.label.includes('Gewichte/Daten nicht freigegeben')));
   assert.match(view.statusText, /Kein Modell aktiv/);
 });
 
@@ -49,9 +50,45 @@ test('rejects a catalog that claims executable or approved status', () => {
   enabled.models[0].enabled = true;
   assert.equal(inspectCatalog(enabled).ok, false);
 
+  const oldSchema = structuredClone(catalog);
+  oldSchema.schema_version = 1;
+  assert.equal(inspectCatalog(oldSchema).ok, false);
+
   const approved = structuredClone(catalog);
   approved.models[0].review_status = 'approved';
   assert.equal(inspectCatalog(approved).ok, false);
+});
+
+test('rejects missing or overstated repository license evidence', () => {
+  const missing = structuredClone(catalog);
+  delete missing.models[0].license_evidence;
+  assert.equal(inspectCatalog(missing).ok, false);
+
+  const approvedWeights = structuredClone(catalog);
+  approvedWeights.models[0].license_evidence.model_weight_rights = 'approved';
+  assert.equal(inspectCatalog(approvedWeights).ok, false);
+
+  const wrongRevision = structuredClone(catalog);
+  wrongRevision.models[0].license_evidence.commit = 'f'.repeat(40);
+  assert.equal(inspectCatalog(wrongRevision).ok, false);
+
+  const hiddenApproval = structuredClone(catalog);
+  hiddenApproval.models[0].license_evidence.license_approved = true;
+  assert.equal(inspectCatalog(hiddenApproval).ok, false);
+
+  const unknownField = structuredClone(catalog);
+  unknownField.models[0].license_evidence.unreviewed_note = 'unexpected';
+  assert.equal(inspectCatalog(unknownField).ok, false);
+});
+
+test('rejects unknown top-level and candidate fields', () => {
+  const unknownTopLevel = structuredClone(catalog);
+  unknownTopLevel.active_model = 'unreviewed-model';
+  assert.equal(inspectCatalog(unknownTopLevel).reason, 'unexpected_catalog_fields');
+
+  const unknownCandidate = structuredClone(catalog);
+  unknownCandidate.models[0].weights_url = 'https://example.invalid/weights.pt';
+  assert.equal(inspectCatalog(unknownCandidate).reason, 'unexpected_candidate_fields');
 });
 
 test('rejects unsafe candidate paths and malformed revisions', () => {

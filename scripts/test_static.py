@@ -163,10 +163,13 @@ assert 'id="camera-model"' in html
 assert 'id="camera-model-status"' in html
 assert 'id="camera-model-active"' in html
 assert 'src="./camera-model-selector.js" defer' in html
-assert model_candidates["schema_version"] == 1
+assert model_candidates["schema_version"] == 2
 assert model_candidates["status"] == "candidates_only_no_execution"
 assert len(model_candidates["models"]) == 6
 assert all(row.get("review_status") == "rights_and_runtime_pending" for row in model_candidates["models"])
+assert all(row.get("license_evidence", {}).get("scope") == "repository_license_file_only" for row in model_candidates["models"])
+assert all(row.get("license_evidence", {}).get("model_weight_rights") == "unverified" for row in model_candidates["models"])
+assert all(row.get("license_evidence", {}).get("training_dataset_rights") == "unverified" for row in model_candidates["models"])
 assert all(not any(key in row for key in ("enabled","active","inference_enabled","deployable","sha256","license_approved")) for row in model_candidates["models"])
 selector_source=(root/"camera-model-selector.js").read_text()
 assert "models/candidates.json" in selector_source

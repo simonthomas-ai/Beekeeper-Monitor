@@ -10,20 +10,53 @@
   const PENDING_STATUS = 'rights_and_runtime_pending';
   const TASKS = new Set(['hornet_detection', 'varroa_sticky_board', 'varroa_on_bee']);
   const EXECUTION_FIELDS = ['enabled', 'active', 'inference_enabled', 'deployable', 'sha256', 'license_approved'];
+  const CATALOG_FIELDS = ['schema_version', 'status', 'models'];
+  const MODEL_FIELDS = ['id', 'task', 'upstream', 'commit', 'path', 'bytes', 'git_blob', 'format', 'review_status', 'license_evidence'];
 
   function invalid(reason) {
     return { ok: false, reason, options: [] };
   }
 
+  function hasOnlyKnownKeys(value, expectedFields) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    return Object.keys(value).every(key => expectedFields.includes(key));
+  }
+
+  const LICENSE_EVIDENCE_FIELDS = [
+    "file_path", "commit", "file_blob", "observed_repository_license",
+    "scope", "model_weight_rights", "training_dataset_rights"
+  ];
+
+  function hasUnapprovedLicenseEvidence(model) {
+    const evidence = model && model.license_evidence;
+    if (!evidence || typeof evidence !== "object" || Array.isArray(evidence)) return false;
+    const keys = Object.keys(evidence).sort();
+    const expected = [...LICENSE_EVIDENCE_FIELDS].sort();
+    if (keys.length !== expected.length || keys.some((key, index) => key !== expected[index])) {
+      return false;
+    }
+    return evidence.file_path === "LICENSE" && evidence.commit === model.commit &&
+      typeof evidence.file_blob === "string" && /^[0-9a-f]{40}$/.test(evidence.file_blob) &&
+      typeof evidence.observed_repository_license === "string" &&
+      evidence.observed_repository_license.trim().length > 0 &&
+      evidence.observed_repository_license.length <= 240 &&
+      evidence.scope === "repository_license_file_only" &&
+      evidence.model_weight_rights === "unverified" &&
+      evidence.training_dataset_rights === "unverified";
+  }
+
   function inspectCatalog(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return invalid('invalid_object');
-    if (data.schema_version !== 1 || data.status !== CATALOG_STATUS) return invalid('unsupported_catalog');
+    if (!hasOnlyKnownKeys(data, CATALOG_FIELDS)) return invalid('unexpected_catalog_fields');
+    if (data.schema_version !== 2 || data.status !== CATALOG_STATUS) return invalid('unsupported_catalog');
     if (!Array.isArray(data.models) || data.models.length < 1 || data.models.length > 30) return invalid('invalid_model_list');
 
     const ids = new Set();
     const options = [];
     for (const model of data.models) {
       if (!model || typeof model !== 'object' || Array.isArray(model)) return invalid('invalid_candidate');
+      if (EXECUTION_FIELDS.some(key => Object.prototype.hasOwnProperty.call(model, key))) return invalid('candidate_not_fail_closed');
+      if (!hasOnlyKnownKeys(model, MODEL_FIELDS)) return invalid('unexpected_candidate_fields');
       if (typeof model.id !== 'string' || !/^[a-z0-9-]{1,80}$/.test(model.id) || ids.has(model.id)) {
         return invalid('invalid_candidate_id');
       }
@@ -46,13 +79,13 @@
       if (typeof model.git_blob !== 'string' || !/^[0-9a-f]{40}$/.test(model.git_blob)) {
         return invalid('invalid_blob_fingerprint');
       }
-      if (model.review_status !== PENDING_STATUS || EXECUTION_FIELDS.some(key => Object.prototype.hasOwnProperty.call(model, key))) {
-        return invalid('candidate_not_fail_closed');
-      }
+      if (!hasUnapprovedLicenseEvidence(model)) return invalid("invalid_license_evidence");
+      if (model.review_status !== PENDING_STATUS) return invalid('candidate_not_fail_closed');
       options.push({
         value: model.id,
         label: model.id + ' — ' + model.task + ' · ' + model.format.toUpperCase() +
-          ' · gesperrt: Rechte und Laufzeit offen',
+          ' · Repository-Lizenzhinweis: ' + model.license_evidence.observed_repository_license +
+          ' · Gewichte/Daten nicht freigegeben',
         disabled: true
       });
     }
@@ -60,7 +93,7 @@
       ok: true,
       options,
       statusText: 'Kein Modell aktiv. ' + options.length +
-        ' externe Kandidaten im Katalog; alle gesperrt (Rechte, Runtime und Feldvalidierung offen).'
+        ' externe Kandidaten; Repository-Lizenzdateien sind nur Herkunftshinweise. Gewichte, Trainingsdaten, Runtime und Feldvalidierung bleiben gesperrt.'
     };
   }
 
