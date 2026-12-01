@@ -1,5 +1,7 @@
 # VespaGuard – Live-Status 01.12.2026, 04:40 MEZ
 
+Der vorherige, längere Status-Snapshot wurde unverändert als [historisches Archiv](docs/STATUS-ARCHIVE-2026-11-30.md) erhalten. Seine Angaben sind überholt; maßgeblich ist nur dieser Bericht.
+
 Dieser Status ersetzt den veralteten Snapshot vom 30.11.2026 14:41 CET. Er trennt belegte GitHub-/CI-Ergebnisse von nicht geprüfter Hardware, KI-Freigabe und administrativen Einstellungen.
 
 ## 1. Hauptzweige und Repository-Metadaten
