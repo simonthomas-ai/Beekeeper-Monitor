@@ -15,13 +15,15 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from integrations.storage_paths import reject_link_components, validate_sqlite_storage
+
 _REQUIRED_COLUMNS = {
     "event_id", "kind", "device_id", "event_timestamp", "received_at", "event_json"
 }
 
 
 def _database_uri(path: Path) -> str:
-    return path.resolve().as_uri() + "?mode=ro"
+    return path.as_uri() + "?mode=ro"
 
 
 _WINDOWS_FULL_CONTROL_MASK = 0x1F01FF
@@ -109,7 +111,9 @@ def _check_windows_private_directory(directory: Path) -> None:
 
 
 def _check_private_directory(directory: Path) -> None:
+    directory = reject_link_components(directory)
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+    directory = reject_link_components(directory)
     if os.name == "nt":
         _check_windows_private_directory(directory)
         return
@@ -124,9 +128,7 @@ def _check_private_directory(directory: Path) -> None:
 
 def verify_database(path: str | os.PathLike) -> dict:
     """Verify SQLite integrity and the Beekeeper Monitor event schema."""
-    database = Path(path).expanduser().resolve()
-    if not database.is_file():
-        raise FileNotFoundError(f"SQLite database not found: {database}")
+    database = validate_sqlite_storage(path)
     connection = sqlite3.connect(_database_uri(database), uri=True, timeout=5)
     try:
         result = connection.execute("PRAGMA quick_check").fetchone()
@@ -145,19 +147,24 @@ def verify_database(path: str | os.PathLike) -> dict:
 
 def _snapshot_to_new_file(source_path: str | os.PathLike,
                           destination_path: str | os.PathLike) -> Path:
-    source = Path(source_path).expanduser().resolve()
-    destination = Path(destination_path).expanduser().resolve()
+    source = validate_sqlite_storage(source_path)
+    destination = reject_link_components(destination_path)
     if source == destination:
         raise ValueError("source and destination must be different files")
-    if not source.is_file():
-        raise FileNotFoundError(f"SQLite source not found: {source}")
-    if destination.exists():
+    try:
+        destination.lstat()
+    except FileNotFoundError:
+        pass
+    else:
         raise FileExistsError(f"destination already exists; refusing to overwrite: {destination}")
     if destination.parent == source.parent and os.name == "posix":
         # A dedicated backup directory separates live WAL files from snapshots.
         pass
 
-    _check_private_directory(destination.parent)
+    destination_parent = reject_link_components(destination.parent)
+    _check_private_directory(destination_parent)
+    destination = reject_link_components(destination)
+    destination_parent = reject_link_components(destination_parent)
     verify_database(source)
 
     descriptor, temp_name = tempfile.mkstemp(
@@ -200,6 +207,7 @@ def _snapshot_to_new_file(source_path: str | os.PathLike,
         os.close(descriptor)
         published_placeholder = True
         os.replace(temporary, destination)
+        validate_sqlite_storage(destination)
         if os.name == "posix":
             os.chmod(destination, 0o600)
         return destination

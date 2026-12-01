@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from integrations.event_contracts import HiveEvent
+from integrations.storage_paths import reject_link_components, validate_sqlite_storage
 
 
 class SQLiteEventStore:
@@ -26,28 +27,40 @@ class SQLiteEventStore:
             or not 100 <= max_rows <= 2_000_000
         ):
             raise ValueError("Invalid retention bounds")
-        target = Path(path).expanduser().resolve()
+        target = reject_link_components(path)
+        target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        target = reject_link_components(target)
         self.path = str(target)
         self.retention_days = retention_days
         self.max_rows = max_rows
-        target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        if os.name == "posix":
-            parent_stat = target.parent.stat()
-            if parent_stat.st_uid != os.getuid():
-                raise PermissionError("SQLite directory must be owned by the service account")
-            if stat.S_IMODE(parent_stat.st_mode) & 0o077:
-                raise PermissionError(
-                    "SQLite directory must be private (mode 0700); choose a dedicated data directory"
-                )
+        self._validate_storage_paths(check_directory=True)
         self._initialize()
         self._secure_files()
 
+    def _validate_storage_paths(self, *, check_directory: bool = False) -> None:
+        """Reject linked/special SQLite files before SQLite or chmod can touch them."""
+        validate_sqlite_storage(self.path, allow_missing_database=True)
+        if check_directory and os.name == "posix":
+            parent = Path(self.path).parent
+            details = parent.lstat()
+            if not stat.S_ISDIR(details.st_mode):
+                raise PermissionError("SQLite parent must be a real directory")
+            if details.st_uid != os.getuid():
+                raise PermissionError("SQLite directory must be owned by the service account")
+            if stat.S_IMODE(details.st_mode) & 0o077:
+                raise PermissionError(
+                    "SQLite directory must be private (mode 0700); choose a dedicated data directory"
+                )
+
     def _secure_files(self):
-        """Restrict database and SQLite sidecars on POSIX systems."""
+        """Validate storage paths, then restrict database and SQLite sidecars on POSIX."""
+        self._validate_storage_paths()
         if os.name != "posix":
             # Windows permissions must be established with explicit NTFS ACLs.
             return
-        for candidate in (self.path, self.path + "-wal", self.path + "-shm"):
+        for candidate in (
+            self.path, self.path + "-wal", self.path + "-shm", self.path + "-journal"
+        ):
             try:
                 os.chmod(candidate, 0o600)
             except FileNotFoundError:
@@ -55,6 +68,7 @@ class SQLiteEventStore:
 
     @contextmanager
     def _db(self):
+        self._validate_storage_paths()
         db = sqlite3.connect(self.path, timeout=5)
         try:
             self._secure_files()
