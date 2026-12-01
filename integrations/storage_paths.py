@@ -52,16 +52,21 @@ def validate_sqlite_storage(
     """Require a regular, single-link database and safe existing SQLite sidecars."""
     database = reject_link_components(path)
     candidates = (database, *(database.with_name(database.name + suffix) for suffix in _SQLITE_SIDECARS))
+    database_missing = False
     for index, candidate in enumerate(candidates):
         candidate = reject_link_components(candidate)
         try:
             details = candidate.lstat()
         except FileNotFoundError:
-            if index == 0 and not allow_missing_database:
-                raise
+            if index == 0:
+                if not allow_missing_database:
+                    raise
+                database_missing = True
             continue
         except OSError as exc:
             raise UnsafeSQLitePath("SQLite files could not be inspected safely") from exc
+        if database_missing:
+            raise UnsafeSQLitePath("orphaned SQLite sidecar exists without its database")
         if not stat.S_ISREG(details.st_mode):
             raise UnsafeSQLitePath("SQLite database and sidecars must be regular files")
         if details.st_nlink != 1:
