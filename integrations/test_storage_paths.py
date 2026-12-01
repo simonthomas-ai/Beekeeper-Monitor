@@ -76,6 +76,19 @@ class SQLiteStoragePathTests(unittest.TestCase):
             store.count()
         self.assertEqual(target.read_bytes(), b"preserve-sidecar-target")
 
+    def test_rejects_orphaned_sqlite_sidecars_when_database_is_missing(self):
+        for suffix in ("-wal", "-shm", "-journal"):
+            with self.subTest(sidecar=suffix):
+                database = self.root / f"orphan-{suffix[1:]}.sqlite3"
+                sidecar = Path(str(database) + suffix)
+                sidecar.write_bytes(b"synthetic-orphan")
+                with self.assertRaisesRegex(UnsafeSQLitePath, "orphaned SQLite sidecar"):
+                    validate_sqlite_storage(database, allow_missing_database=True)
+                with self.assertRaisesRegex(UnsafeSQLitePath, "orphaned SQLite sidecar"):
+                    SQLiteEventStore(str(database))
+                self.assertFalse(database.exists())
+                self.assertEqual(sidecar.read_bytes(), b"synthetic-orphan")
+
     def test_rejects_fifo_database_path(self):
         if not hasattr(os, "mkfifo"):
             self.skipTest("FIFO is unavailable")
