@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import stat
 import tempfile
 import unittest
 from pathlib import Path
@@ -31,6 +32,27 @@ class SQLiteStoragePathTests(unittest.TestCase):
             os.link(os.fspath(target), os.fspath(link))
         except (OSError, NotImplementedError) as exc:
             self.skipTest(f"hard-link creation unavailable: {type(exc).__name__}")
+
+    @unittest.skipUnless(os.name == "posix", "POSIX directory permission semantics required")
+    def test_rejects_group_or_world_writable_ancestor_before_creating_database(self):
+        for mode in (0o770, 0o707):
+            with self.subTest(mode=oct(mode)):
+                shared = self.root / f"shared-{mode:o}"
+                shared.mkdir()
+                shared.chmod(mode)
+                private = shared / "private"
+                with self.assertRaisesRegex(UnsafeSQLitePath, "group/world-writable"):
+                    SQLiteEventStore(str(private / "events.sqlite3"))
+                self.assertFalse(private.exists())
+
+    @unittest.skipUnless(os.name == "posix", "POSIX sticky-bit semantics required")
+    def test_allows_sticky_shared_ancestor_with_private_database_directory(self):
+        shared = self.root / "sticky-shared"
+        shared.mkdir()
+        shared.chmod(0o1777)
+        store = SQLiteEventStore(str(shared / "private" / "events.sqlite3"))
+        self.assertEqual(store.count(), 0)
+        self.assertEqual(stat.S_IMODE((shared / "private").stat().st_mode), 0o700)
 
     def test_rejects_parent_traversal_before_normalization(self):
         with self.assertRaisesRegex(UnsafeSQLitePath, "parent traversal"):
