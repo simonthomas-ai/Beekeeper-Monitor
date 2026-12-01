@@ -50,12 +50,14 @@ Logauszug Gesamttest: Browser 48 bestanden; WebKit 47 bestanden/1 übersprungen;
 |---|---|---|
 | [#181 Source-Journal-Pfade](https://github.com/simonthomas-ai/BeeKeeper3000/pull/181) | `2011acf9fb891ca9677e1e6f2c2bdcc724cee9e2` | frühere CI erfolgreich; Stationsabnahme offen |
 | [#182 Kamera-Outbox](https://github.com/simonthomas-ai/BeeKeeper3000/pull/182) | `1dbdef14ce971485291223eda3d03de6e04f0b4b` | frühere CI erfolgreich; Stationsabnahme offen |
-| [#184 SQLite-Backup-/MeshCore-Pfade](https://github.com/simonthomas-ai/BeeKeeper3000/pull/184) | `da089355a0f9716d1516e7c552a9926caa5bd3d8` | fünf aktuelle Workflows erfolgreich |
+| [#184 SQLite-Backup-/MeshCore-Pfade](https://github.com/simonthomas-ai/BeeKeeper3000/pull/184) | `361b413fbca360b1655cf54e184b676900f82b8f` | fünf aktuelle Workflows erfolgreich; Elternrechte werden vor DB-Erstellung geprüft |
 | [#185 Read-only Station Doctor](https://github.com/simonthomas-ai/BeeKeeper3000/pull/185) | `bba9bfa7bb031ab8785f8a81664fa5f526a82842` | fünf aktuelle Workflows erfolgreich |
 
 Für #184 sind Network, Quality Gates, Windows, Supply Chain und CodeQL erfolgreich. Für #185 sind Network, Quality Gates, Windows, Supply Chain und CodeQL erfolgreich. Windows-Tests dokumentieren plattformabhängige übersprungene Regressionen; diese sind kein Hardware-Nachweis.
 
 Alle genannten Sicherheits-PRs bleiben offen und sind nicht Bestandteil von BeeKeeper-Main. Die Pfadprüfungen reduzieren Link-/Aliasrisiken, behaupten aber keine vollständige race-freie `openat/O_NOFOLLOW`-Garantie gegen einen gleichzeitig schreibenden lokalen Prozess.
+
+Zusätzliche Review-Korrektur in BeeKeeper PR #184 am 01.12.2026: Die Prüfung des POSIX-Elternverzeichnisses wurde vor `prepare_sqlite_storage` verschoben, damit ein abgewiesenes gruppen-/weltzugängliches Verzeichnis keine neue leere SQLite-Datei erhält. Regressionstest `test_rejects_insecure_parent_before_creating_database` bestanden. Finaler Head `361b413f`; Network [#46570858104](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46570858104), Quality [#46570858075](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46570858075), Windows [#46570857982](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46570857982), Supply Chain [#46570858125](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46570858125) und CodeQL [#46570858099](https://github.com/simonthomas-ai/BeeKeeper3000/actions/runs/46570858099) sind auf diesem Head erfolgreich.
 
 ### Offene repo-übergreifende Integration
 
