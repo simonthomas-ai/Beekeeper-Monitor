@@ -63,6 +63,11 @@ Zusätzliche Review-Korrektur in BeeKeeper PR #184 am 01.12.2026: Die Prüfung d
 
 [Monitor PR #414](https://github.com/simonthomas-ai/Beekeeper-Monitor/pull/414) aktualisiert die Cross-Repository-Prüfung auf BeeKeeper-Main `d2ce1e6c`. Der aktuelle Monitor-Main-E2E-Lauf hat noch den BeeKeeper-Runtime-Pin `255cf16551692fc2052b6235d4a654e262eefdc3` ausgecheckt. PR #414 ist nicht gemergt. Vor Main-Merges muss die Pages-Quelle geklärt sein (Abschnitt 4).
 
+Weitere offene, vom aktuellen BeeKeeper-Main abweichende PRs:
+- [BeeKeeper PR #165](https://github.com/simonthomas-ai/BeeKeeper3000/pull/165): Vergleich gegen Main `d2ce1e6c` ergibt `diverged`, 22 Commits voraus / 2 zurück. Die Änderungen betreffen unter anderem Kamera-Outbox, lokalen Medienadapter und Source-Client. Vor einer Integration ist ein Rebase und eine erneute vollständige Prüfung erforderlich; nicht automatisch gemergt.
+- [BeeKeeper PR #139](https://github.com/simonthomas-ai/BeeKeeper3000/pull/139): OpenCV-Dependabot-PR, Vergleich gegen Main `d2ce1e6c` ergibt `diverged`, 2 Commits voraus / 40 zurück. Der PR ist nicht aktuell genug für eine Merge-Entscheidung; kein automatischer Merge.
+
+
 ## 3. Sicherheit und Softwaregrenzen
 
 - Monitor PR #415 ergänzt eine gemeinsame SQLite-Pfadprüfung gegen Parent-Traversal, Symlinks/Junctions, Sonderdateien, Hardlinks und verwaiste WAL-/SHM-/Journal-Sidecars.
