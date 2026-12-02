@@ -45,7 +45,7 @@ assert (root/"tests/test_field_dataset_zip.py").is_file()
 assert "Bilder noch Labels" in (root/"datenschutz.html").read_text()
 assert "./field-image-privacy.js" in sw
 assert "./field-dataset.js" in sw
-assert "beekeeper-shell-v23" in sw
+assert "beekeeper-shell-v24" in sw
 assert "./camera-model-selector.js" in sw
 assert "./models/candidates.json" in sw
 assert "annotations.jsonl" in html
@@ -76,6 +76,20 @@ assert "crypto.randomUUID()" in app
 assert "addEventListener('fetch'" in sw
 assert manifest["display"]=="standalone"
 assert manifest["start_url"]=="./"
+# Installierbarkeit auf Android/iPhone/Desktop: PNG-Symbole (192/512/maskable), Touch-Symbol und Startbildschirm-Angaben
+icon_sources={icon["src"]:icon for icon in manifest["icons"]}
+for src,size,purpose in (("./icons/icon-192.png","192x192","any"),("./icons/icon-512.png","512x512","any"),("./icons/icon-maskable-512.png","512x512","maskable")):
+    assert src in icon_sources and icon_sources[src]["sizes"]==size and icon_sources[src]["purpose"]==purpose and icon_sources[src]["type"]=="image/png",src
+    assert (root/src[2:]).is_file(),src
+    assert (root/src[2:]).read_bytes()[:8]==b"\x89PNG\r\n\x1a\n",src
+assert (root/"icons/apple-touch-icon.png").read_bytes()[:8]==b"\x89PNG\r\n\x1a\n"
+assert '<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">' in html
+assert '<meta name="apple-mobile-web-app-capable" content="yes">' in html
+assert '<meta name="apple-mobile-web-app-title" content="Beekeeper">' in html
+assert manifest["id"]=="./" and manifest["lang"]=="de"
+for src in ("./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/apple-touch-icon.png"):
+    assert f"'{src}'" in sw,src
+assert "cp icons/icon-192.png icons/icon-512.png icons/icon-maskable-512.png icons/apple-touch-icon.png _site/icons/" in pages
 assert set(["hornet","varroa","brood","pollen","swarm","queen"]) <= set(sum((s["modules"] for s in catalog["sources"]),[]))
 assert "noch nicht validiert" in html
 assert 'id="import"' in html

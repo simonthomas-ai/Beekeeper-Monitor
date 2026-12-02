@@ -44,6 +44,11 @@ jobs:
           mkdir -p _site/models
           cp models/candidates.json _site/models/
           test -s _site/models/candidates.json
+          # App-Symbole (PWA-Installation auf Android/iPhone/Desktop)
+          mkdir -p _site/icons
+          cp icons/icon-192.png icons/icon-512.png icons/icon-maskable-512.png icons/apple-touch-icon.png _site/icons/
+          test -s _site/icons/icon-512.png
+          test -s _site/icons/apple-touch-icon.png
           # Wissenschaftliche Quellen und deutschsprachige Wissensseite veroeffentlichen.
           mkdir -p _site/wissen
           cp wissen/wissenschaft-hornissen-bienen.html _site/wissen/

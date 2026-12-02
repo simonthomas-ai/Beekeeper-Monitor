@@ -23,3 +23,9 @@ integrations/data/
 *.db-wal
 *.db-shm
 *.tmp
+
+# Desktop-/Android-Bauausgaben (werden aus der Nutzlast erzeugt, nicht eingecheckt)
+apps/desktop/payload/
+apps/desktop/build-info.json
+apps/dist/
+apps/android/build/
