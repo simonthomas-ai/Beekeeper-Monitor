@@ -18,7 +18,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
@@ -243,7 +243,7 @@ jobs:
           path: monitor
           persist-credentials: false
       - name: Node.js einrichten
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
       - name: Verwendete BeeKeeper3000-Version dokumentieren
@@ -346,7 +346,7 @@ jobs:
           persist-credentials: false
       - name: Verify pinned BeeKeeper3000 revision
         run: test "$(git -C beekeeper3000 rev-parse HEAD)" = "255cf16551692fc2052b6235d4a654e262eefdc3"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
       - name: Monitor-Browserabhaengigkeiten reproduzierbar installieren
